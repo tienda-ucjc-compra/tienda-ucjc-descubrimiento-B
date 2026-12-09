@@ -77,8 +77,8 @@ const ESTILOS_AVISO = `
 
 // Estilos nuevos para Favoritos. Se añaden sin modificar estilos.js.
 const ESTILOS_FAVORITOS = `
-  .tab-favoritos { color: #b91c1c; font-weight: 700; }
-  .navegacion .tab-favoritos[aria-current="true"] { border-bottom-color: #b91c1c; color: #b91c1c; }
+  .tab-favoritos { color: var(--ucjc-warn, #8a3a3a); font-weight: 700; }
+  .navegacion .tab-favoritos[aria-current="true"] { border-bottom-color: var(--ucjc-warn, #8a3a3a); color: var(--ucjc-warn, #8a3a3a); }
 
   .btn-favorito {
     position: absolute;
@@ -89,31 +89,31 @@ const ESTILOS_FAVORITOS = `
     place-items: center;
     width: 2.6rem;
     height: 2.6rem;
-    border: 1px solid #e5e7eb;
+    border: 1px solid var(--ucjc-edge, #d9e1dd);
     border-radius: 50%;
-    background: white;
-    color: #374151;
-    box-shadow: 0 2px 6px rgba(0, 0, 0, .15);
+    background: var(--ucjc-panel, #fbfcfb);
+    color: var(--ucjc-muted, #5a6a76);
+    box-shadow: 0 2px 6px color-mix(in srgb, var(--ucjc-ink, #1a242c) 15%, transparent);
     font-size: 1.5rem;
     cursor: pointer;
   }
   .btn-favorito[aria-pressed="true"] {
-    background: #fff1f2;
-    border-color: #fda4af;
-    color: #be123c;
+    background: color-mix(in srgb, var(--ucjc-warn, #8a3a3a) 12%, var(--ucjc-panel, #fbfcfb));
+    border-color: color-mix(in srgb, var(--ucjc-warn, #8a3a3a) 40%, var(--ucjc-panel, #fbfcfb));
+    color: var(--ucjc-warn, #8a3a3a);
   }
-  .btn-favorito:hover { border-color: #be123c; }
+  .btn-favorito:hover { border-color: var(--ucjc-warn, #8a3a3a); }
 
   .btn-favorito-modal {
-    border: 1px solid #be123c;
-    background: white;
-    color: #be123c;
+    border: 1px solid var(--ucjc-warn, #8a3a3a);
+    background: var(--ucjc-panel, #fbfcfb);
+    color: var(--ucjc-warn, #8a3a3a);
   }
   .btn-favorito-modal[aria-pressed="true"] {
-    background: #fff1f2;
+    background: color-mix(in srgb, var(--ucjc-warn, #8a3a3a) 12%, var(--ucjc-panel, #fbfcfb));
   }
-  .aviso.error { background: #b91c1c; }
-  .aviso.favorito { background: #1e3a8a; }
+  .aviso.error { background: var(--ucjc-warn, #8a3a3a); }
+  .aviso.favorito { background: var(--ucjc-brand, #0b3d4a); }
 `;
 
 class UcjcDescubrimiento extends HTMLElement {
