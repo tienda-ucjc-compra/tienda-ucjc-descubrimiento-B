@@ -8,6 +8,27 @@ export const EVENTO_SESION_CAMBIADA = 'ucjc:identidad:sesion-cambiada@1';
 // Evento que emitimos al encender o apagar Black Friday (consumidores: Compra y Datos).
 // Contrato ucjc-descubrimiento-campana-cambiada@1: solo los campos activa, codigo, etiqueta y momento.
 export const EVENTO_CAMPANA_CAMBIADA = 'ucjc:descubrimiento:campana-cambiada@1';
+// Evento que emitimos al cambiar la moneda del catálogo (consumidores: Compra y, opcionalmente, Datos).
+// Contrato ucjc-descubrimiento-moneda-cambiada@1: solo los campos moneda y momento.
+export const EVENTO_MONEDA_CAMBIADA = 'ucjc:descubrimiento:moneda-cambiada@1';
+
+// Contrato ucjc-presentacion-campus@1: dentro de la tienda el shell deja window.ucjcCampus (versión '1').
+// Si no está (por ejemplo en la demo del repo), la pieza funciona igual con window.dispatchEvent.
+const campus = () => (window.ucjcCampus?.version === '1' ? window.ucjcCampus : null);
+
+function emitir(nombre, detail) {
+  const c = campus();
+  if (c) c.emitir(nombre, detail);
+  else window.dispatchEvent(new CustomEvent(nombre, { detail }));
+}
+
+// Devuelve la función que deja de escuchar, como ucjcCampus.escuchar
+function escuchar(nombre, manejador) {
+  const c = campus();
+  if (c) return c.escuchar(nombre, manejador);
+  window.addEventListener(nombre, manejador);
+  return () => window.removeEventListener(nombre, manejador);
+}
 
 const CAMPANA = { codigo: 'black-friday-2026', etiqueta: 'Black Friday UCJC' };
 const DESCUENTO_MAXIMO = Math.max(0, ...PRODUCTOS.map((p) => p.descuento || 0));
@@ -38,10 +59,10 @@ const ESTILOS_AVISO = `
     left: 50%;
     transform: translate(-50%, 1rem);
     padding: .75rem 1.25rem;
-    border-radius: 8px;
-    color: white;
+    border-radius: var(--ucjc-radius, 6px);
+    color: var(--ucjc-panel, #fbfcfb);
     font-weight: 600;
-    box-shadow: 0 6px 20px rgba(0, 0, 0, .2);
+    box-shadow: 0 6px 20px color-mix(in srgb, var(--ucjc-ink, #1a242c) 20%, transparent);
     opacity: 0;
     pointer-events: none;
     transition: opacity .25s, transform .25s;
@@ -51,7 +72,7 @@ const ESTILOS_AVISO = `
   @media (prefers-reduced-motion: reduce) {
     .aviso { transition: none; }
   }
-  .aviso.anadido { background: #15803d; }
+  .aviso.anadido { background: var(--ucjc-leaf, #2f6f4e); }
 `;
 
 // Estilos nuevos para Favoritos. Se añaden sin modificar estilos.js.
@@ -239,6 +260,7 @@ class UcjcDescubrimiento extends HTMLElement {
   }
 
   connectedCallback() {
+    if (!campus()) console.info('[descubrimiento] sin ucjcCampus: se usan los valores de reserva y window.dispatchEvent');
     // Si el shell monta el componente otra vez, la interfaz se rehace desde cero; se conserva la sesión.
     this.estado = { ...this.estadoInicial(), usuarioActivo: this.estado.usuarioActivo };
     this.estado.favoritos = this.cargarFavoritos();
@@ -248,13 +270,15 @@ class UcjcDescubrimiento extends HTMLElement {
     this.leerUrl();
     this.aplicarEstadoAControles();
     this.pintarProductos();
-    // Al cargar la pieza se avisa del estado actual de la campaña, como pide el contrato
+    // Al cargar la pieza se avisa del estado actual de la campaña y de la moneda, como piden los contratos
     this.emitirCampana();
+    this.emitirMoneda();
   }
 
   // Al quitar el componente de la página se sueltan los listeners de window y los temporizadores
   disconnectedCallback() {
-    window.removeEventListener(EVENTO_SESION_CAMBIADA, this.alCambiarSesion);
+    this.dejarDeEscucharSesion?.();
+    this.dejarDeEscucharSesion = null;
     clearTimeout(this.temporizadorBusqueda);
     clearTimeout(this.temporizadorAviso);
   }
@@ -272,7 +296,8 @@ class UcjcDescubrimiento extends HTMLElement {
       this.aplicarEstadoAControles();
       this.pintarProductos();
     };
-    window.addEventListener(EVENTO_SESION_CAMBIADA, this.alCambiarSesion);
+    this.dejarDeEscucharSesion?.();
+    this.dejarDeEscucharSesion = escuchar(EVENTO_SESION_CAMBIADA, this.alCambiarSesion);
   }
 
   pintarEstructura() {
@@ -471,17 +496,19 @@ class UcjcDescubrimiento extends HTMLElement {
       raiz.querySelector('.valor-precio').textContent = this.formatearPrecio(this.estado.precioMax);
       this.pintarProductos();
       this.actualizarModal();
+      this.emitirMoneda();
     });
 
     const formBusqueda = raiz.querySelector('.barra-busqueda');
+    const campoBusqueda = formBusqueda.querySelector('input[name="q"]');
     const aplicarBusqueda = () => {
       clearTimeout(this.temporizadorBusqueda);
-      this.estado.busquedaTexto = formBusqueda.q.value.trim();
-      this.estado.busqueda = normalizar(formBusqueda.q.value);
+      this.estado.busquedaTexto = campoBusqueda.value.trim();
+      this.estado.busqueda = normalizar(campoBusqueda.value);
       this.pintarProductos();
     };
     // Búsqueda en vivo: filtra al escribir, con un pequeño retardo
-    formBusqueda.q.addEventListener('input', () => {
+    campoBusqueda.addEventListener('input', () => {
       clearTimeout(this.temporizadorBusqueda);
       this.temporizadorBusqueda = setTimeout(aplicarBusqueda, RETARDO_BUSQUEDA);
     });
@@ -612,14 +639,21 @@ class UcjcDescubrimiento extends HTMLElement {
   // Contrato ucjc:descubrimiento:campana-cambiada@1 (emisor: Descubrimiento, consumidores: Compra y Datos).
   // Solo los 4 campos firmados: no añadir ni renombrar campos sin pasar por el repo de contratos.
   emitirCampana() {
-    window.dispatchEvent(new CustomEvent(EVENTO_CAMPANA_CAMBIADA, {
-      detail: {
-        activa: this.estado.campanaActiva,
-        codigo: CAMPANA.codigo,
-        etiqueta: CAMPANA.etiqueta,
-        momento: new Date().toISOString(),
-      },
-    }));
+    emitir(EVENTO_CAMPANA_CAMBIADA, {
+      activa: this.estado.campanaActiva,
+      codigo: CAMPANA.codigo,
+      etiqueta: CAMPANA.etiqueta,
+      momento: new Date().toISOString(),
+    });
+  }
+
+  // Contrato ucjc:descubrimiento:moneda-cambiada@1 (emisor: Descubrimiento, consumidores: Compra y Datos).
+  // Solo los 2 campos del contrato: moneda (código ISO) y momento (ISO 8601).
+  emitirMoneda() {
+    emitir(EVENTO_MONEDA_CAMBIADA, {
+      moneda: this.estado.moneda,
+      momento: new Date().toISOString(),
+    });
   }
 
   cambiarCategoria(categoria) {
@@ -633,10 +667,12 @@ class UcjcDescubrimiento extends HTMLElement {
     clearTimeout(this.temporizadorBusqueda);
     // Vuelve todo al estado inicial, moneda incluida (EUR); solo se conservan la sesión, el catálogo y las tallas elegidas
     // (Black Friday no es un filtro: la campaña sigue encendida aunque se limpien los filtros)
-    const { listaProductos, usuarioActivo, tallaElegida, campanaActiva, favoritos, soloFavoritos } = this.estado;
+    const { listaProductos, usuarioActivo, tallaElegida, campanaActiva, favoritos, soloFavoritos, moneda } = this.estado;
     this.estado = { ...this.estadoInicial(), listaProductos, usuarioActivo, tallaElegida, campanaActiva, favoritos, soloFavoritos };
     this.aplicarEstadoAControles();
     this.pintarProductos();
+    // Si al limpiar la moneda vuelve a EUR, Compra tiene que enterarse
+    if (moneda !== this.estado.moneda) this.emitirMoneda();
   }
 
   nombreCategoria(id) {
@@ -814,16 +850,14 @@ class UcjcDescubrimiento extends HTMLElement {
   // Contrato ucjc:descubrimiento:anadir-al-carrito@1 (emisor: Descubrimiento, consumidor: Compra).
   // Solo los 4 campos firmados: no añadir ni renombrar campos sin pasar por el repo de contratos.
   anadirAlCarrito(producto) {
-    window.dispatchEvent(new CustomEvent(EVENTO_ANADIR_AL_CARRITO, {
-      detail: {
-        productoId: producto.id,
-        nombre: producto.nombre,
-        // El contrato fija el precio en euros: se envía siempre en EUR (ya con la rebaja si hay campaña),
-        // aunque en pantalla se esté viendo en dólares.
-        precio: this.precioProducto(producto, 'EUR'),
-        cantidad: 1,
-      },
-    }));
+    emitir(EVENTO_ANADIR_AL_CARRITO, {
+      productoId: producto.id,
+      nombre: producto.nombre,
+      // El contrato fija el precio en euros: se envía siempre en EUR (ya con la rebaja si hay campaña),
+      // aunque en pantalla se esté viendo en dólares.
+      precio: this.precioProducto(producto, 'EUR'),
+      cantidad: 1,
+    });
     const talla = this.estado.tallaElegida[producto.id];
     this.mostrarAviso(`Producto añadido: ${producto.nombre}${talla ? ` (talla ${talla})` : ''}, ${this.formatearPrecio(this.precioProducto(producto))}`, 'anadido');
   }

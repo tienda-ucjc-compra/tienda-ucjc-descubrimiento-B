@@ -49,6 +49,10 @@ jobs:
       - name: Install dependencies
         run: npm ci
 
+      # Si falla algún test de los eventos del contrato, no se publica la versión
+      - name: Tests
+        run: npm test
+
       - name: Build versionado
         env:
           VITE_APP_VERSION: ${{ steps.version.outputs.next_version }}

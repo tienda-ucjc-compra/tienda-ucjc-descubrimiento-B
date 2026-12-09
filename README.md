@@ -50,9 +50,14 @@ Abrir la dirección que indique Vite en la terminal.
 ## 5. Compilación y comprobación
 
 ```bash
+npm test
 npm run build
 npm run preview
 ```
+
+`npm test` ejecuta los tests con Vitest (en un DOM simulado con jsdom). Hay al
+menos un test que comprueba el `detail` de cada evento que emite la pieza, como
+pide el contrato `ucjc-presentacion-campus@1`.
 
 La compilación genera la carpeta `dist`.
 El módulo de integración es `dist/remote.js`: un módulo ES que registra
@@ -79,7 +84,7 @@ Para fijar una versión concreta en el proyecto contenedor (recomendado para evi
 <script type="module" src="https://tienda-ucjc-compra.github.io/tienda-ucjc-descubrimiento-B/v0.1.2/remote.js"></script>
 ```
 
-## 7. Evento emitido
+## 7. Eventos emitidos
 
 Nombre completo:
 
@@ -127,10 +132,42 @@ y también al cargar la pieza, con el estado actual.
 
 Los consumidores son Compra y Datos.
 
+### Moneda del catálogo
+
+Nombre completo:
+
+`ucjc:descubrimiento:moneda-cambiada@1`
+
+Se emite en `window` al cargar la pieza, con la moneda actual, y cada vez que
+cambia la moneda del catálogo: al pulsar EUR / USD o al limpiar los filtros si
+la moneda vuelve a EUR.
+
+```json
+{
+  "moneda": "USD",
+  "momento": "2026-11-25T10:15:00.000Z"
+}
+```
+
+Los consumidores son Compra y, si lo necesita, Datos. No cambia el precio de
+`anadir-al-carrito@1`, que sigue yendo en euros.
+
 ### Evento escuchado
 
 `ucjc:identidad:sesion-cambiada@1` (emisor: Identidad). Solo se usa para mostrar
 si hay sesión iniciada; no se usan roles.
+
+### Presentación campus (`ucjc-presentacion-campus@1`)
+
+- **Estilos:** colores, tipografías (`--ucjc-font-sans` y `--ucjc-font-display`),
+  radios y espaciados principales salen de las variables `--ucjc-*` del shell,
+  siempre con valor de reserva (`var(--ucjc-brand, #0b3d4a)`). Los colores escritos
+  a mano solo aparecen como reserva. No hay `!important`, ni `@font-face`, ni
+  estilos fuera del componente.
+- **Eventos:** al arrancar se comprueba `window.ucjcCampus?.version === '1'`. Si
+  está, se emite con `ucjcCampus.emitir` y se escucha con `ucjcCampus.escuchar`; si
+  no (por ejemplo en la demo del repo), se usa `window.dispatchEvent`.
+- **Listeners:** el de `sesion-cambiada@1` se quita en `disconnectedCallback`.
 
 ### Filtros desde la URL
 
@@ -141,6 +178,7 @@ catálogo ya filtrado: `?desc_q=`, `desc_cat=`, `desc_pmax=`, `desc_tallas=`,
 ## 8. Estructura
 
 - `src/main.js`: componente, interfaz y eventos.
+- `src/main.test.js`: tests de los eventos emitidos (Vitest).
 - `src/productos.js`: productos, categorías, tallas y descuentos de Black Friday.
 - `src/iconos.js`: iconos de categoría que sirven de imagen del producto.
 - `src/estilos.js`: estilos del componente.
