@@ -1,64 +1,96 @@
-name: Deploy to GitHub Pages
+
+name: Tests y despliegue de Descubrimiento B
 
 on:
   push:
-    branches: [main]
+    branches:
+      - main
+      - contratos-diciembre-descubrimiento
+  pull_request:
+    branches:
+      - main
   workflow_dispatch:
 
 permissions:
-  contents: write
+  contents: read
 
 concurrency:
   group: pages
   cancel-in-progress: false
 
 jobs:
-  build-and-deploy:
+  comprobar:
+    name: Comprobar tests y build
     runs-on: ubuntu-latest
-    steps:
-      - name: Checkout
-        uses: actions/checkout@v4
-        with:
-          fetch-depth: 0
 
-      - name: Setup Node
+    steps:
+      - name: Descargar codigo
+        uses: actions/checkout@v4
+
+      - name: Configurar Node
         uses: actions/setup-node@v4
         with:
           node-version: 22
           cache: npm
 
-      - name: Calcular siguiente version (patch)
+      - name: Instalar dependencias
+        run: npm ci
+
+      - name: Ejecutar tests
+        run: npm test
+
+      - name: Comprobar compilacion
+        run: npm run build
+
+  publicar:
+    name: Publicar version en GitHub Pages
+    needs: comprobar
+    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+    runs-on: ubuntu-latest
+
+    permissions:
+      contents: write
+
+    steps:
+      - name: Descargar codigo
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Configurar Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Calcular siguiente version minor
         id: version
         run: |
           git fetch --tags
-          # Última versión existente (cualquier vX.Y.Z); si no hay ninguna, empieza en v0.1.0
           LATEST_TAG=$(git tag -l "v[0-9]*.[0-9]*.[0-9]*" --sort=-v:refname | head -n 1)
+
           if [ -z "$LATEST_TAG" ]; then
             NEXT_TAG="v0.1.0"
           else
             VERSION=${LATEST_TAG#v}
-            MAJOR=$(echo $VERSION | cut -d. -f1)
-            MINOR=$(echo $VERSION | cut -d. -f2)
-            PATCH=$(echo $VERSION | cut -d. -f3)
-            NEXT_TAG="v${MAJOR}.${MINOR}.$((PATCH + 1))"
+            MAJOR=$(echo "$VERSION" | cut -d. -f1)
+            MINOR=$(echo "$VERSION" | cut -d. -f2)
+            NEXT_TAG="v${MAJOR}.$((MINOR + 1)).0"
           fi
-          echo "next_tag=$NEXT_TAG" >> $GITHUB_OUTPUT
-          echo "next_version=${NEXT_TAG#v}" >> $GITHUB_OUTPUT
-          echo "Siguiente version a desplegar: $NEXT_TAG"
 
-      - name: Install dependencies
+          echo "next_tag=$NEXT_TAG" >> "$GITHUB_OUTPUT"
+          echo "next_version=${NEXT_TAG#v}" >> "$GITHUB_OUTPUT"
+          echo "Nueva version: $NEXT_TAG"
+
+      - name: Instalar dependencias
         run: npm ci
 
-      # Si falla algún test de los eventos del contrato, no se publica la versión
-      - name: Tests
-        run: npm test
-
-      - name: Build versionado
+      - name: Construir version
         env:
           VITE_APP_VERSION: ${{ steps.version.outputs.next_version }}
         run: npm run build
 
-      - name: Desplegar carpeta de version en gh-pages
+      - name: Publicar version sin borrar las anteriores
         uses: peaceiris/actions-gh-pages@v4
         with:
           github_token: ${{ secrets.GITHUB_TOKEN }}
@@ -66,19 +98,19 @@ jobs:
           destination_dir: ${{ steps.version.outputs.next_tag }}
           keep_files: true
 
-      - name: Build raiz (latest)
+      - name: Construir pagina principal
         env:
           VITE_APP_VERSION: ${{ steps.version.outputs.next_version }}
         run: npm run build
 
-      - name: Desplegar en raiz de gh-pages
+      - name: Publicar pagina principal
         uses: peaceiris/actions-gh-pages@v4
         with:
           github_token: ${{ secrets.GITHUB_TOKEN }}
           publish_dir: ./dist
           keep_files: true
 
-      - name: Crear y subir tag al repositorio
+      - name: Crear tag de version
         run: |
-          git tag ${{ steps.version.outputs.next_tag }}
-          git push origin ${{ steps.version.outputs.next_tag }}
+          git tag "${{ steps.version.outputs.next_tag }}"
+          git push origin "${{ steps.version.outputs.next_tag }}"
