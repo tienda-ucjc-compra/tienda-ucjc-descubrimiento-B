@@ -173,7 +173,7 @@ var m = "ucjc:descubrimiento:seleccion-cambiada@1", h = "ucjc:compra:carrito-cam
 		verCatalogo: "Ver catálogo",
 		detalles: "Ver detalles de",
 		enCarrito: "En el carrito",
-		pagoEnCurso: "Pago en curso: no añadas más productos al carrito.",
+		pagoEnCurso: "Tienes un pedido en revisión en Compra: comprueba el total antes de confirmarlo.",
 		yaPedidos: "Vuelve a comprar",
 		ultimoPedido: "Último pedido:",
 		explorarCatalogo: "Explorar catálogo",
@@ -187,7 +187,6 @@ var m = "ucjc:descubrimiento:seleccion-cambiada@1", h = "ucjc:compra:carrito-cam
 		avisoAnadido: "Producto añadido:",
 		campanaTexto: "en artículos seleccionados",
 		hasta: "hasta",
-		pagoAviso: "Hay un pago en curso.",
 		mensajeVuelve: "Consulta el catálogo para encontrar productos que quieras volver a comprar.",
 		busquedaChip: "Búsqueda",
 		ofertasChip: "Solo ofertas",
@@ -233,7 +232,7 @@ var m = "ucjc:descubrimiento:seleccion-cambiada@1", h = "ucjc:compra:carrito-cam
 		verCatalogo: "View catalog",
 		detalles: "View details of",
 		enCarrito: "In cart",
-		pagoEnCurso: "Checkout in progress: do not add more products.",
+		pagoEnCurso: "You have an order under review in your cart: check the total before placing it.",
 		yaPedidos: "Shop again",
 		ultimoPedido: "Last order:",
 		explorarCatalogo: "Explore catalog",
@@ -247,7 +246,6 @@ var m = "ucjc:descubrimiento:seleccion-cambiada@1", h = "ucjc:compra:carrito-cam
 		avisoAnadido: "Product added:",
 		campanaTexto: "on selected products",
 		hasta: "up to",
-		pagoAviso: "Checkout is in progress.",
 		mensajeVuelve: "Browse the catalog to find products you would like to buy again.",
 		busquedaChip: "Search",
 		ofertasChip: "Deals only",
@@ -290,7 +288,7 @@ var m = "ucjc:descubrimiento:seleccion-cambiada@1", h = "ucjc:compra:carrito-cam
 	">": "&gt;",
 	"\"": "&quot;",
 	"'": "&#39;"
-}, A = (e) => String(e).replace(/[&<>"']/g, (e) => k[e]), j = "\n  .aviso {\n    position: fixed;\n    bottom: 1.5rem;\n    left: 50%;\n    transform: translate(-50%, 1rem);\n    padding: .75rem 1.25rem;\n    border-radius: var(--ucjc-radius, 6px);\n    color: var(--ucjc-panel, #fbfcfb);\n    font-weight: 600;\n    box-shadow: 0 6px 20px color-mix(in srgb, var(--ucjc-ink, #1a242c) 20%, transparent);\n    opacity: 0;\n    pointer-events: none;\n    transition: opacity .25s, transform .25s;\n    z-index: 2000;\n  }\n  .aviso.visible { opacity: 1; transform: translate(-50%, 0); }\n  @media (prefers-reduced-motion: reduce) {\n    .aviso { transition: none; }\n  }\n  .aviso.anadido { background: var(--ucjc-leaf, #2f6f4e); }\n", M = "\n  .tab-favoritos { color: var(--ucjc-warn, #8a3a3a); font-weight: 700; }\n  .navegacion .tab-favoritos[aria-current=\"true\"] { border-bottom-color: var(--ucjc-warn, #8a3a3a); color: var(--ucjc-warn, #8a3a3a); }\n\n  .btn-favorito {\n    position: absolute;\n    top: .5rem;\n    right: .5rem;\n    z-index: 1;\n    display: grid;\n    place-items: center;\n    width: 2.6rem;\n    height: 2.6rem;\n    border: 1px solid var(--ucjc-edge, #d9e1dd);\n    border-radius: 50%;\n    background: var(--ucjc-panel, #fbfcfb);\n    color: var(--ucjc-muted, #5a6a76);\n    box-shadow: 0 2px 6px color-mix(in srgb, var(--ucjc-ink, #1a242c) 15%, transparent);\n    font-size: 1.5rem;\n    cursor: pointer;\n  }\n  .btn-favorito[aria-pressed=\"true\"] {\n    background: color-mix(in srgb, var(--ucjc-warn, #8a3a3a) 12%, var(--ucjc-panel, #fbfcfb));\n    border-color: color-mix(in srgb, var(--ucjc-warn, #8a3a3a) 40%, var(--ucjc-panel, #fbfcfb));\n    color: var(--ucjc-warn, #8a3a3a);\n  }\n  .btn-favorito:hover { border-color: var(--ucjc-warn, #8a3a3a); }\n\n  .btn-favorito-modal {\n    border: 1px solid var(--ucjc-warn, #8a3a3a);\n    background: var(--ucjc-panel, #fbfcfb);\n    color: var(--ucjc-warn, #8a3a3a);\n  }\n  .btn-favorito-modal[aria-pressed=\"true\"] {\n    background: color-mix(in srgb, var(--ucjc-warn, #8a3a3a) 12%, var(--ucjc-panel, #fbfcfb));\n  }\n  .aviso.error { background: var(--ucjc-warn, #8a3a3a); }\n  .aviso.favorito { background: var(--ucjc-brand, #0b3d4a); }\n", N = "\n  .panel-checkout, .panel-pedidos { margin: .75rem 1rem; padding: .8rem 1rem;\n    border: 1px solid var(--ucjc-brand, #0b3d4a);\n    border-radius: var(--ucjc-radius, 8px);\n    color: var(--ucjc-ink, #1a242c);\n    background: var(--ucjc-panel, #fbfcfb); }\n  .panel-checkout[hidden], .panel-pedidos[hidden] { display: none; }\n  .panel-pedidos h3 { margin: 0 0 .3rem; font-size: 1rem; }\n  .panel-pedidos p { margin: .25rem 0 .5rem; }\n  .panel-pedidos button { padding: .4rem .8rem; cursor: pointer;\n    border: 1px solid var(--ucjc-brand, #0b3d4a);\n    border-radius: var(--ucjc-radius, 8px);\n    background: var(--ucjc-panel, white); color: var(--ucjc-brand, #0b3d4a); }\n  .etiqueta-carrito { display: inline-block; margin: .25rem 0;\n    padding: .2rem .55rem; border-radius: var(--ucjc-radius, 8px);\n    color: var(--ucjc-brand, #0b3d4a);\n    background: var(--ucjc-panel, #fbfcfb); font-size: .82rem; font-weight: 700; }\n  :host([data-densidad=\"compacta\"]) .rejilla { gap: .5rem; grid-template-columns: repeat(auto-fill, minmax(155px, 1fr)); }\n  :host([data-densidad=\"compacta\"]) .tarjeta .info { padding: .45rem; gap: .2rem; }\n  :host([data-densidad=\"compacta\"]) .tarjeta .imagen { aspect-ratio: 1.25; }\n  :host([data-densidad=\"compacta\"]) .cuerpo { gap: .7rem; }\n  .tarjeta button:disabled, .acciones-modal button:disabled { opacity: .5; cursor: not-allowed; }\n", P = class extends HTMLElement {
+}, A = (e) => String(e).replace(/[&<>"']/g, (e) => k[e]), j = "\n  .aviso {\n    position: fixed;\n    bottom: 1.5rem;\n    left: 50%;\n    transform: translate(-50%, 1rem);\n    padding: .75rem 1.25rem;\n    border-radius: var(--ucjc-radius, 6px);\n    color: var(--ucjc-panel, #fbfcfb);\n    font-weight: 600;\n    box-shadow: 0 6px 20px color-mix(in srgb, var(--ucjc-ink, #1a242c) 20%, transparent);\n    opacity: 0;\n    pointer-events: none;\n    transition: opacity .25s, transform .25s;\n    z-index: 2000;\n  }\n  .aviso.visible { opacity: 1; transform: translate(-50%, 0); }\n  @media (prefers-reduced-motion: reduce) {\n    .aviso { transition: none; }\n  }\n  .aviso.anadido { background: var(--ucjc-leaf, #2f6f4e); }\n", M = "\n  .tab-favoritos { color: var(--ucjc-warn, #8a3a3a); font-weight: 700; }\n  .navegacion .tab-favoritos[aria-current=\"true\"] { border-bottom-color: var(--ucjc-warn, #8a3a3a); color: var(--ucjc-warn, #8a3a3a); }\n\n  .btn-favorito {\n    position: absolute;\n    top: .5rem;\n    right: .5rem;\n    z-index: 1;\n    display: grid;\n    place-items: center;\n    width: 2.6rem;\n    height: 2.6rem;\n    border: 1px solid var(--ucjc-edge, #d9e1dd);\n    border-radius: 50%;\n    background: var(--ucjc-panel, #fbfcfb);\n    color: var(--ucjc-muted, #5a6a76);\n    box-shadow: 0 2px 6px color-mix(in srgb, var(--ucjc-ink, #1a242c) 15%, transparent);\n    font-size: 1.5rem;\n    cursor: pointer;\n  }\n  .btn-favorito[aria-pressed=\"true\"] {\n    background: color-mix(in srgb, var(--ucjc-warn, #8a3a3a) 12%, var(--ucjc-panel, #fbfcfb));\n    border-color: color-mix(in srgb, var(--ucjc-warn, #8a3a3a) 40%, var(--ucjc-panel, #fbfcfb));\n    color: var(--ucjc-warn, #8a3a3a);\n  }\n  .btn-favorito:hover { border-color: var(--ucjc-warn, #8a3a3a); }\n\n  .btn-favorito-modal {\n    border: 1px solid var(--ucjc-warn, #8a3a3a);\n    background: var(--ucjc-panel, #fbfcfb);\n    color: var(--ucjc-warn, #8a3a3a);\n  }\n  .btn-favorito-modal[aria-pressed=\"true\"] {\n    background: color-mix(in srgb, var(--ucjc-warn, #8a3a3a) 12%, var(--ucjc-panel, #fbfcfb));\n  }\n  .aviso.error { background: var(--ucjc-warn, #8a3a3a); }\n  .aviso.favorito { background: var(--ucjc-brand, #0b3d4a); }\n", N = "\n  .panel-checkout, .panel-pedidos { margin: .75rem 1rem; padding: .8rem 1rem;\n    border: 1px solid var(--ucjc-brand, #0b3d4a);\n    border-radius: var(--ucjc-radius, 8px);\n    color: var(--ucjc-ink, #1a242c);\n    background: var(--ucjc-panel, #fbfcfb); }\n  .panel-checkout[hidden], .panel-pedidos[hidden] { display: none; }\n  .panel-pedidos h3 { margin: 0 0 .3rem; font-size: 1rem; }\n  .panel-pedidos p { margin: .25rem 0 .5rem; }\n  .panel-pedidos button { padding: .4rem .8rem; cursor: pointer;\n    border: 1px solid var(--ucjc-brand, #0b3d4a);\n    border-radius: var(--ucjc-radius, 8px);\n    background: var(--ucjc-panel, white); color: var(--ucjc-brand, #0b3d4a); }\n  .etiqueta-carrito { display: inline-block; margin: .25rem 0;\n    padding: .2rem .55rem; border-radius: var(--ucjc-radius, 8px);\n    color: var(--ucjc-brand, #0b3d4a);\n    background: var(--ucjc-panel, #fbfcfb); font-size: .82rem; font-weight: 700; }\n  :host([data-densidad=\"compacta\"]) .rejilla { gap: .5rem; grid-template-columns: repeat(auto-fill, minmax(155px, 1fr)); }\n  :host([data-densidad=\"compacta\"]) .tarjeta .info { padding: .45rem; gap: .2rem; }\n  :host([data-densidad=\"compacta\"]) .tarjeta .imagen { aspect-ratio: 1.25; }\n  :host([data-densidad=\"compacta\"]) .cuerpo { gap: .7rem; }\n", P = class extends HTMLElement {
 	constructor() {
 		super(), this.attachShadow({ mode: "open" }), this.estado = this.estadoInicial();
 	}
@@ -425,7 +423,7 @@ var m = "ucjc:descubrimiento:seleccion-cambiada@1", h = "ucjc:compra:carrito-cam
 				let t = String(e?.productoId ?? ""), r = Number(e?.cantidad);
 				t && Number.isFinite(r) && r > 0 && (n[t] = (n[t] || 0) + r);
 			}
-			this.estado.cantidadCarrito = n, Number(t.totalLineas) !== 0 && Object.keys(n).length || (this.estado.checkoutEnCurso = !1), console.info("[evento ucjc]", h, t), this.actualizarCheckout(), this.pintarProductos(), this.actualizarModal();
+			this.estado.cantidadCarrito = n, this.estado.checkoutEnCurso = !1, console.info("[evento ucjc]", h, t), this.actualizarCheckout(), this.pintarProductos(), this.actualizarModal();
 		}), e(g, (e) => {
 			let t = e.detail || {};
 			typeof t.idioma == "string" && /^[a-z]{2,3}(?:-[a-z0-9]{2,8})*$/i.test(t.idioma) && (t.densidad === "comoda" || t.densidad === "compacta") && (console.info("[evento ucjc]", g, t), this.estado.idioma = t.idioma.toLowerCase(), this.estado.densidad = t.densidad, this.setAttribute("data-densidad", t.densidad), this.pintarEstructura(), this.conectarEventos(), this.aplicarEstadoAControles(), this.pintarProductos());
@@ -566,7 +564,7 @@ var m = "ucjc:descubrimiento:seleccion-cambiada@1", h = "ucjc:compra:carrito-cam
               ` : `<p><strong>${this.texto("talla")}:</strong> ${this.texto("tallaUnica")}</p>`}
           <p class="error-talla" role="alert" hidden></p>
           <div class="acciones-modal">
-            <button type="button" class="btn-anadir-modal" data-accion="anadir" data-id="${A(t.id)}" aria-label="${this.texto("anadirCarrito")} ${A(this.nombreProducto(t))}" ${this.estado.checkoutEnCurso ? "disabled" : ""}>${this.texto("anadirCarrito")}</button>
+            <button type="button" class="btn-anadir-modal" data-accion="anadir" data-id="${A(t.id)}" aria-label="${this.texto("anadirCarrito")} ${A(this.nombreProducto(t))}">${this.texto("anadirCarrito")}</button>
             ${this.botonFavorito(t, !0)}
             <button type="button" class="btn-cerrar-modal" data-accion="cerrar">${this.texto("cerrar")}</button>
           </div>
@@ -581,7 +579,14 @@ var m = "ucjc:descubrimiento:seleccion-cambiada@1", h = "ucjc:compra:carrito-cam
 		this.elementoPrevio = t, this.estado.productoSeleccionado = { ...e }, this.actualizarModal(), this.emitirSeleccion(e);
 	}
 	cerrarModal() {
-		this.estado.productoSeleccionado && (this.estado.productoSeleccionado = null, this.actualizarModal(), this.emitirSeleccion(null), this.elementoPrevio && this.elementoPrevio.isConnected && this.elementoPrevio.focus(), this.elementoPrevio = null);
+		if (!this.estado.productoSeleccionado) return;
+		this.estado.productoSeleccionado = null, this.actualizarModal(), this.emitirSeleccion(null);
+		let e = this.elementoPrevio;
+		if (e && !e.isConnected) {
+			let t = this.selectorBoton(e);
+			e = t ? this.shadowRoot.querySelector(`.rejilla ${t}`) : null;
+		}
+		e?.focus(), this.elementoPrevio = null;
 	}
 	teclaEnModal(e) {
 		if (!this.estado.productoSeleccionado) return;
@@ -656,10 +661,6 @@ var m = "ucjc:descubrimiento:seleccion-cambiada@1", h = "ucjc:compra:carrito-cam
 		if (n && t) {
 			if (e.dataset.accion === "favorito") this.alternarFavorito(n);
 			else if (e.dataset.accion === "talla" && this.elegirTalla(n, e.dataset.talla), e.dataset.accion === "anadir") {
-				if (this.estado.checkoutEnCurso) {
-					this.mostrarAviso(this.texto("pagoAviso"), "error");
-					return;
-				}
 				if (this.necesitaTalla(n)) {
 					this.mostrarErrorTalla(t);
 					return;
@@ -727,7 +728,9 @@ var m = "ucjc:descubrimiento:seleccion-cambiada@1", h = "ucjc:compra:carrito-cam
 	}
 	pintarProductos() {
 		let e = this.productosFiltrados(), t = this.shadowRoot;
-		t.querySelector(".contador").textContent = this.estado.soloFavoritos ? `${e.length} ${this.texto("favoritos").toLowerCase()}` : `${e.length} ${this.texto("unidades")}`, this.pintarChips(), this.pintarNotaTalla(), t.querySelector(".rejilla").innerHTML = e.length ? e.map((e) => `
+		t.querySelector(".contador").textContent = this.estado.soloFavoritos ? `${e.length} ${this.texto("favoritos").toLowerCase()}` : `${e.length} ${this.texto("unidades")}`, this.pintarChips(), this.pintarNotaTalla();
+		let n = t.querySelector(".rejilla"), r = t.activeElement, i = r && n.contains(r) ? this.selectorBoton(r) : null;
+		n.innerHTML = e.length ? e.map((e) => `
           <article class="tarjeta" data-producto="${A(e.id)}">
             <div class="imagen">${o(e, A)}${this.insigniaOferta(e)}${this.botonFavorito(e)}</div>
             <div class="info">
@@ -742,7 +745,7 @@ var m = "ucjc:descubrimiento:seleccion-cambiada@1", h = "ucjc:compra:carrito-cam
               <p class="error-talla" role="alert" hidden></p>
               <div class="acciones">
                 <button class="btn-ver" data-accion="ver" data-id="${e.id}" aria-label="${this.texto("detalles")} ${A(this.nombreProducto(e))}">${this.texto("ver")}</button>
-                <button class="btn-anadir" data-accion="anadir" data-id="${e.id}" aria-label="${this.texto("anadirCarrito")} ${A(this.nombreProducto(e))}" ${this.estado.checkoutEnCurso ? "disabled" : ""}>${this.texto("anadir")}</button>
+                <button class="btn-anadir" data-accion="anadir" data-id="${e.id}" aria-label="${this.texto("anadirCarrito")} ${A(this.nombreProducto(e))}">${this.texto("anadir")}</button>
               </div>
             </div>
           </article>
@@ -751,7 +754,11 @@ var m = "ucjc:descubrimiento:seleccion-cambiada@1", h = "ucjc:compra:carrito-cam
             <p>${this.estado.soloFavoritos ? this.estado.favoritos.length ? this.texto("favoritosFiltrados") : this.texto("sinFavoritos") : this.texto("sinResultados")}</p>
             ${this.estado.soloFavoritos && !this.estado.favoritos.length ? `<button type="button" class="btn-limpiar-vacio" data-accion="catalogo">${this.texto("verCatalogo")}</button>` : `<button type="button" class="btn-limpiar-vacio" data-accion="limpiar">${this.texto("limpiarFiltros")}</button>`}
           </div>
-        `;
+        `, i && n.querySelector(i)?.focus();
+	}
+	selectorBoton(e) {
+		let { accion: t, id: n, talla: r } = e.dataset;
+		return t ? `[data-accion="${t}"]${n ? `[data-id="${n}"]` : ""}${r ? `[data-talla="${r}"]` : ""}` : null;
 	}
 	pintarChips() {
 		let { busquedaTexto: e, categoria: t, precioMax: n, tallas: r, moneda: i } = this.estado, a = [];
@@ -806,10 +813,6 @@ var m = "ucjc:descubrimiento:seleccion-cambiada@1", h = "ucjc:compra:carrito-cam
 		t.textContent = "", t.hidden = !0;
 	}
 	anadirAlCarrito(e) {
-		if (this.estado.checkoutEnCurso) {
-			this.mostrarAviso(this.texto("pagoAviso"), "error");
-			return;
-		}
 		f(s, {
 			productoId: e.id,
 			nombre: e.nombre,
@@ -852,6 +855,6 @@ var m = "ucjc:descubrimiento:seleccion-cambiada@1", h = "ucjc:compra:carrito-cam
 customElements.get("ucjc-descubrimiento") || customElements.define("ucjc-descubrimiento", P);
 var F = {
 	nombre: "descubrimiento",
-	version: "0.2.0"
+	version: "0.2.1"
 };
 export { s as EVENTO_ANADIR_AL_CARRITO, l as EVENTO_CAMPANA_CAMBIADA, h as EVENTO_CARRITO_CAMBIADO, _ as EVENTO_CHECKOUT_INICIADO, v as EVENTO_LISTA_PEDIDOS_CAMBIADA, u as EVENTO_MONEDA_CAMBIADA, g as EVENTO_PREFERENCIAS_CAMBIADAS, m as EVENTO_SELECCION_CAMBIADA, c as EVENTO_SESION_CAMBIADA, F as default };
