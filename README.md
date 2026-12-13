@@ -197,5 +197,52 @@ El despliegue se realiza automáticamente mediante GitHub Actions sobre la rama 
 
 ### Flujo de versiones
 
-1. **Incremento automático (Patch):** Cada `push` a `main` detecta la última etiqueta publicada, incrementa automáticamente el número de versión (`v0.1.2` → `v0.1.3` → `v0.1.4`...), crea el tag en el repositorio y despliega tanto la subcarpeta de la nueva versión como la raíz (`latest`) sin sobrescribir entregas anteriores.
-2. **Salto de versión manual (Minor / Major):** Para iniciar una nueva serie (por ejemplo `v0.3.0`), basta con crear y subir el tag desde local (`git tag v0.3.0 && git push origin v0.3.0`), y los siguientes commits continuarán incrementando a partir de esa numeración.
+1. **Incremento automático (Minor, entrega 14/12):** El workflow modificado en esta propuesta incrementa el segundo número y reinicia el patch a cero (`v0.1.7` → `v0.2.0`). Crea el tag y publica tanto la subcarpeta versionada como la raíz sin borrar versiones anteriores.
+2. **Importante:** Con esta configuración, los siguientes `push` también aumentarán el segundo número. Después de la entrega se puede recuperar el versionado patch habitual mediante otro cambio revisado del workflow.
+
+---
+
+## Contratos nuevos del 9 de diciembre de 2026 (entrega 14/12)
+
+Esta variante de Descubrimiento mantiene Black Friday, moneda EUR/USD, Favoritos con inicio de sesión,
+contratos anteriores y estilo compartido del campus, y añade los cinco contratos nuevos:
+
+| Dirección | Evento completo | Comportamiento |
+|---|---|---|
+| Emite | `ucjc:descubrimiento:seleccion-cambiada@1` | Abre ficha: `productoId`, `nombre`, `precio` en EUR y `momento`. Cierra ficha: los tres primeros a `null`. |
+| Escucha | `ucjc:compra:carrito-cambiado@1` | Etiqueta `En el carrito (N)` por producto, recalculada con `lineas`. |
+| Escucha | `ucjc:identidad:preferencias-cambiadas@1` | Admite código de idioma BCP 47 y densidad (`comoda`/`compacta`); traduce la interfaz a es/en y usa español de reserva para otras lenguas. |
+| Escucha | `ucjc:compra:checkout-iniciado@1` | Avisa que hay pago en curso y bloquea nuevas incorporaciones hasta recibir el carrito vacío de Compra o cerrar sesión. |
+| Escucha | `ucjc:datos:lista-pedidos-cambiada@1` | Muestra `Vuelve a comprar` con el último ID de pedido cuando corresponde al usuario activo. |
+
+Se muestra `console.info('[evento ucjc]', ...)` para los eventos nuevos que emite y escucha.
+Los listeners se registran a través de `ucjcCampus.escuchar` cuando está disponible y se liberan
+al desmontar la pieza. En funcionamiento aislado utilizan `window.addEventListener`.
+
+La ficha del contrato `lista-pedidos-cambiada@1` no transporta productos comprados; por eso
+`Vuelve a comprar` enlaza al catálogo, sin fingir que puede recuperar las líneas de un pedido.
+
+### Pruebas
+
+```bash
+npm ci
+npm test
+npm run build
+```
+
+`src/contratos-diciembre.test.js` incorpora pruebas del envío de selección y de la reacción a
+carrito, preferencias, checkout y lista de pedidos. También comprueba la limpieza de listeners.
+Los tests anteriores de `src/main.test.js` siguen formando parte de la suite.
+
+### Publicación
+
+**No sobrescribir versiones anteriores.** El workflow de `main` crea una nueva versión en
+`gh-pages/vX.Y.Z/`; para esta entrega se aumenta el número menor (`v0.2.0` después de `v0.1.7`,
+si no hay otra release posterior). La versión exacta depende de los tags existentes en GitHub.
+Se debe verificar la URL real de `vX.Y.Z/remote.js` antes de comunicarla al profesor.
+
+### Pendientes de verificación
+
+- Los `detail` se han cotejado con el ZIP de `tienda-ucjc-contratos` recibido el 13/12/2026; queda verificar que ese ZIP sigue coincidiendo con el `main` remoto antes de publicar.
+- Ejecutar los tests en CI y comprobar la versión publicada en el shell.
+- Confirmar que la etiqueta «Vuelve a comprar» coincide con el diseño esperado del resto de piezas.
