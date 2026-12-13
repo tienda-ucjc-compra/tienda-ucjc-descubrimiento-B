@@ -30,6 +30,85 @@ function escuchar(nombre, manejador) {
   return () => window.removeEventListener(nombre, manejador);
 }
 
+// Contratos firmados el 09/12/2026 (según la presentación del profesor).
+export const EVENTO_SELECCION_CAMBIADA = 'ucjc:descubrimiento:seleccion-cambiada@1';
+export const EVENTO_CARRITO_CAMBIADO = 'ucjc:compra:carrito-cambiado@1';
+export const EVENTO_PREFERENCIAS_CAMBIADAS = 'ucjc:identidad:preferencias-cambiadas@1';
+export const EVENTO_CHECKOUT_INICIADO = 'ucjc:compra:checkout-iniciado@1';
+export const EVENTO_LISTA_PEDIDOS_CAMBIADA = 'ucjc:datos:lista-pedidos-cambiada@1';
+
+// Etiquetas traducidas, sin cambiar los datos del catálogo ni los contratos.
+// Los nombres de producto que no tengan nombreEN en productos.js se conservan en español.
+const TEXTOS = {
+  es: {
+    buscar: 'Buscar', buscarProductos: 'Buscar productos...', usuario: 'Usuario', carrito: 'Carrito',
+    invitado: 'Navegando como invitado', sesion: 'Sesión iniciada:', moneda: 'Moneda:',
+    todo: 'Todo', favoritos: 'Favoritos', ofertas: 'Ofertas', verOfertas: 'Ver ofertas',
+    verTodo: 'Ver todo el catálogo', precioMaximo: 'Precio máximo:', talla: 'Talla',
+    limpiarFiltros: 'Limpiar filtros', filtros: 'Filtros', relevancia: 'Relevancia',
+    precioAsc: 'Precio: menor a mayor', precioDesc: 'Precio: mayor a menor', nombreAZ: 'Nombre (A-Z)',
+    ver: 'Ver', anadir: 'Añadir', anadirCarrito: 'Añadir al carrito', cerrar: 'Cerrar',
+    categoria: 'Categoría:', tallaUnica: 'única', seleccionaTalla: 'Selecciona una talla',
+    sinResultados: 'No hay productos con estos filtros.',
+    sinFavoritos: 'Todavía no tienes productos favoritos.',
+    favoritosFiltrados: 'No hay favoritos con estos filtros.',
+    verCatalogo: 'Ver catálogo', detalles: 'Ver detalles de',
+    enCarrito: 'En el carrito', pagoEnCurso: 'Pago en curso: no añadas más productos al carrito.',
+    yaPedidos: 'Vuelve a comprar', ultimoPedido: 'Último pedido:',
+    explorarCatalogo: 'Explorar catálogo', antes: 'Antes', ahora: 'Ahora',
+    verFavoritos: 'Añadir a favoritos', quitarFavoritos: 'Quitar de favoritos',
+    inicioSesionFavoritos: 'Inicio de sesión necesario para añadir a favoritos',
+    favoritosVacio: 'Inicio de sesión necesario para ver tus favoritos',
+    unidades: 'productos', avisoAnadido: 'Producto añadido:',
+    campanaTexto: 'en artículos seleccionados', hasta: 'hasta', pagoAviso: 'Hay un pago en curso.',
+    mensajeVuelve: 'Consulta el catálogo para encontrar productos que quieras volver a comprar.',
+    busquedaChip: 'Búsqueda', ofertasChip: 'Solo ofertas', hastaChip: 'Hasta',
+    quitarFiltro: 'Quitar filtro', tamanio: 'Talla', seleccionarTalla: 'Selecciona una talla',
+    ocultosTalla: (n) => `${n} producto${n === 1 ? '' : 's'} de talla única no se muestra${n === 1 ? '' : 'n'} con el filtro de talla.`,
+    favoritoAnadido: 'Añadido a favoritos', favoritoQuitado: 'Eliminado de favoritos'
+  },
+  en: {
+    buscar: 'Search', buscarProductos: 'Search products...', usuario: 'User', carrito: 'Cart',
+    invitado: 'Browsing as a guest', sesion: 'Signed in:', moneda: 'Currency:',
+    todo: 'All', favoritos: 'Favorites', ofertas: 'Deals', verOfertas: 'See deals',
+    verTodo: 'View full catalog', precioMaximo: 'Maximum price:', talla: 'Size',
+    limpiarFiltros: 'Clear filters', filtros: 'Filters', relevancia: 'Relevance',
+    precioAsc: 'Price: low to high', precioDesc: 'Price: high to low', nombreAZ: 'Name (A-Z)',
+    ver: 'View', anadir: 'Add', anadirCarrito: 'Add to cart', cerrar: 'Close',
+    categoria: 'Category:', tallaUnica: 'one size', seleccionaTalla: 'Select a size',
+    sinResultados: 'No products match these filters.',
+    sinFavoritos: 'You have no favorite products yet.',
+    favoritosFiltrados: 'No favorites match these filters.',
+    verCatalogo: 'View catalog', detalles: 'View details of',
+    enCarrito: 'In cart', pagoEnCurso: 'Checkout in progress: do not add more products.',
+    yaPedidos: 'Shop again', ultimoPedido: 'Last order:',
+    explorarCatalogo: 'Explore catalog', antes: 'Before', ahora: 'Now',
+    verFavoritos: 'Add to favorites', quitarFavoritos: 'Remove from favorites',
+    inicioSesionFavoritos: 'Sign in to add products to favorites',
+    favoritosVacio: 'Sign in to see your favorites',
+    unidades: 'products', avisoAnadido: 'Product added:',
+    campanaTexto: 'on selected products', hasta: 'up to', pagoAviso: 'Checkout is in progress.',
+    mensajeVuelve: 'Browse the catalog to find products you would like to buy again.',
+    busquedaChip: 'Search', ofertasChip: 'Deals only', hastaChip: 'Up to',
+    quitarFiltro: 'Remove filter', tamanio: 'Size', seleccionarTalla: 'Select a size',
+    ocultosTalla: (n) => `${n} one-size product${n === 1 ? '' : 's'} hidden by the size filter.`,
+    favoritoAnadido: 'Added to favorites', favoritoQuitado: 'Removed from favorites'
+  }
+};
+const CATEGORIAS_EN = { 'Ropa': 'Clothing', 'Deporte': 'Sports', 'Material': 'Supplies', 'Regalos': 'Gifts' };
+// Textos visibles; los eventos siguen enviando los nombres originales del catálogo.
+const PRODUCTOS_EN = {
+  'prod-101': ['UCJC Performance T-shirt', 'Breathable quick-drying training T-shirt with the university crest.'],
+  'prod-102': ['Hooded sweatshirt', 'Soft cotton hoodie with kangaroo pocket.'],
+  'prod-103': ['Windbreaker jacket', 'Lightweight wind-resistant jacket with zip and foldable hood.'],
+  'prod-104': ['Official football kit', 'Official university football shirt and shorts.'],
+  'prod-105': ['UCJC backpack', 'Backpack with padded laptop compartment and side pockets.'],
+  'prod-106': ['A4 notebook', 'Hardcover notebook with 120 squared pages.'],
+  'prod-107': ['Graduation mug', 'Ceramic commemorative mug, dishwasher safe.'],
+  'prod-108': ['Metal keyring', 'Metal keyring engraved with the university crest.']
+};
+
+
 const CAMPANA = { codigo: 'black-friday-2026', etiqueta: 'Black Friday UCJC' };
 const DESCUENTO_MAXIMO = Math.max(0, ...PRODUCTOS.map((p) => p.descuento || 0));
 
@@ -116,6 +195,31 @@ const ESTILOS_FAVORITOS = `
   .aviso.favorito { background: var(--ucjc-brand, #0b3d4a); }
 `;
 
+// Estilos nuevos que utilizan tokens del shell con reserva. No se sobrescribe estilos.js.
+const ESTILOS_CONTRATOS_DICIEMBRE = `
+  .panel-checkout, .panel-pedidos { margin: .75rem 1rem; padding: .8rem 1rem;
+    border: 1px solid var(--ucjc-brand, #0b3d4a);
+    border-radius: var(--ucjc-radius, 8px);
+    color: var(--ucjc-ink, #1a242c);
+    background: var(--ucjc-panel, #fbfcfb); }
+  .panel-checkout[hidden], .panel-pedidos[hidden] { display: none; }
+  .panel-pedidos h3 { margin: 0 0 .3rem; font-size: 1rem; }
+  .panel-pedidos p { margin: .25rem 0 .5rem; }
+  .panel-pedidos button { padding: .4rem .8rem; cursor: pointer;
+    border: 1px solid var(--ucjc-brand, #0b3d4a);
+    border-radius: var(--ucjc-radius, 8px);
+    background: var(--ucjc-panel, white); color: var(--ucjc-brand, #0b3d4a); }
+  .etiqueta-carrito { display: inline-block; margin: .25rem 0;
+    padding: .2rem .55rem; border-radius: var(--ucjc-radius, 8px);
+    color: var(--ucjc-brand, #0b3d4a);
+    background: var(--ucjc-panel, #fbfcfb); font-size: .82rem; font-weight: 700; }
+  :host([data-densidad="compacta"]) .rejilla { gap: .5rem; grid-template-columns: repeat(auto-fill, minmax(155px, 1fr)); }
+  :host([data-densidad="compacta"]) .tarjeta .info { padding: .45rem; gap: .2rem; }
+  :host([data-densidad="compacta"]) .tarjeta .imagen { aspect-ratio: 1.25; }
+  :host([data-densidad="compacta"]) .cuerpo { gap: .7rem; }
+  .tarjeta button:disabled, .acciones-modal button:disabled { opacity: .5; cursor: not-allowed; }
+`;
+
 class UcjcDescubrimiento extends HTMLElement {
   constructor() {
     super();
@@ -138,10 +242,26 @@ class UcjcDescubrimiento extends HTMLElement {
       orden: 'relevancia',
       productoSeleccionado: null,
       usuarioActivo: null,
+      idioma: 'es',
+      densidad: 'comoda',
+      cantidadCarrito: {},
+      checkoutEnCurso: false,
+      resumenPedidos: null,
       listaProductos: PRODUCTOS.map(p => ({ ...p, tallas: [...p.tallas] })),
       // Talla elegida en cada tarjeta antes de añadir: { [productoId]: 'M' }
       tallaElegida: {},
     };
+  }
+
+  texto(clave) { return TEXTOS[this.estado.idioma]?.[clave] || TEXTOS.es[clave] || clave; }
+  nombreProducto(producto) {
+    return this.estado.idioma === 'en' ? (PRODUCTOS_EN[producto.id]?.[0] || producto.nombre) : producto.nombre;
+  }
+  descripcionProducto(producto) {
+    return this.estado.idioma === 'en' ? (PRODUCTOS_EN[producto.id]?.[1] || producto.descripcion) : producto.descripcion;
+  }
+  nombreCategoriaVisible(nombre) {
+    return this.estado.idioma === 'en' ? (CATEGORIAS_EN[nombre] || nombre) : nombre;
   }
 
   // Los favoritos se guardan en este navegador, separados por el id de cada usuario.
@@ -179,16 +299,16 @@ class UcjcDescubrimiento extends HTMLElement {
 
   botonFavorito(producto, enModal = false) {
     const guardado = this.estado.favoritos.includes(producto.id);
-    const accion = guardado ? 'Quitar de favoritos' : 'Añadir a favoritos';
+    const accion = guardado ? this.texto('quitarFavoritos') : this.texto('verFavoritos');
     const atributos = `type="button" data-accion="favorito" data-id="${escapar(producto.id)}" aria-pressed="${guardado}" aria-label="${accion}: ${escapar(producto.nombre)}"`;
     return enModal
-      ? `<button class="btn-favorito-modal" ${atributos}>${guardado ? '♥ Quitar favorito' : '♡ Añadir a favoritos'}</button>`
+      ? `<button class="btn-favorito-modal" ${atributos}>${guardado ? `♥ ${this.texto('quitarFavoritos')}` : `♡ ${this.texto('verFavoritos')}`}</button>`
       : `<button class="btn-favorito" ${atributos}>${guardado ? '♥' : '♡'}</button>`;
   }
 
   alternarFavorito(producto) {
     if (!this.claveFavoritos()) {
-      this.mostrarAviso('Inicio de sesión necesario para añadir a favoritos', 'error');
+      this.mostrarAviso(this.texto('inicioSesionFavoritos'), 'error');
       return;
     }
 
@@ -200,14 +320,14 @@ class UcjcDescubrimiento extends HTMLElement {
     this.pintarProductos();
     if (this.estado.productoSeleccionado) this.actualizarModal();
     this.mostrarAviso(
-      `${guardado ? 'Eliminado de favoritos' : 'Añadido a favoritos'}: ${producto.nombre}`,
+      `${guardado ? this.texto('favoritoQuitado') : this.texto('favoritoAnadido')}: ${this.nombreProducto(producto)}`,
       'favorito'
     );
   }
 
   mostrarFavoritos() {
     if (!this.claveFavoritos()) {
-      this.mostrarAviso('Inicio de sesión necesario para ver tus favoritos', 'error');
+      this.mostrarAviso(this.texto('favoritosVacio'), 'error');
       return;
     }
 
@@ -246,7 +366,7 @@ class UcjcDescubrimiento extends HTMLElement {
   htmlPrecio(producto) {
     const actual = this.formatearPrecio(this.precioProducto(producto));
     if (!this.enOferta(producto)) return actual;
-    return `<s class="precio-antes"><span class="solo-lector">Antes </span>${this.formatearPrecio(this.precioOriginal(producto))}</s> <span class="precio-oferta"><span class="solo-lector">Ahora </span>${actual}</span>`;
+    return `<s class="precio-antes"><span class="solo-lector">${this.texto('antes')} </span>${this.formatearPrecio(this.precioOriginal(producto))}</s> <span class="precio-oferta"><span class="solo-lector">${this.texto('ahora')} </span>${actual}</span>`;
   }
 
   insigniaOferta(producto) {
@@ -255,7 +375,7 @@ class UcjcDescubrimiento extends HTMLElement {
 
   formatearPrecio(precio) {
     // Cada moneda con su formato habitual: "19,99 €" y "$21.99"
-    const idioma = this.estado.moneda === 'USD' ? 'en-US' : 'es-ES';
+    const idioma = this.estado.idioma === 'en' || this.estado.moneda === 'USD' ? 'en-US' : 'es-ES';
     return new Intl.NumberFormat(idioma, { style: 'currency', currency: this.estado.moneda }).format(precio);
   }
 
@@ -264,9 +384,11 @@ class UcjcDescubrimiento extends HTMLElement {
     // Si el shell monta el componente otra vez, la interfaz se rehace desde cero; se conserva la sesión.
     this.estado = { ...this.estadoInicial(), usuarioActivo: this.estado.usuarioActivo };
     this.estado.favoritos = this.cargarFavoritos();
+    this.setAttribute('data-densidad', this.estado.densidad);
     this.pintarEstructura();
     this.conectarEventos();
     this.escucharSesion();
+    this.escucharContratosDiciembre();
     this.leerUrl();
     this.aplicarEstadoAControles();
     this.pintarProductos();
@@ -279,6 +401,12 @@ class UcjcDescubrimiento extends HTMLElement {
   disconnectedCallback() {
     this.dejarDeEscucharSesion?.();
     this.dejarDeEscucharSesion = null;
+    (this.dejarDeEscucharContratos || []).forEach((quitar) => quitar?.());
+    this.dejarDeEscucharContratos = [];
+    if (this.estado.productoSeleccionado) {
+      this.emitirSeleccion(null);
+      this.estado.productoSeleccionado = null;
+    }
     clearTimeout(this.temporizadorBusqueda);
     clearTimeout(this.temporizadorAviso);
   }
@@ -291,7 +419,16 @@ class UcjcDescubrimiento extends HTMLElement {
       this.estado.usuarioActivo = autenticado && usuario?.id != null && String(usuario.id).trim()
         ? usuario : null;
       this.estado.favoritos = this.cargarFavoritos();
-      if (!this.estado.usuarioActivo) this.estado.soloFavoritos = false;
+      if (!this.estado.usuarioActivo || this.estado.resumenPedidos?.usuarioId !== String(this.estado.usuarioActivo.id)) {
+        this.estado.resumenPedidos = null;
+      }
+      if (!this.estado.usuarioActivo) {
+        this.estado.soloFavoritos = false;
+        this.estado.checkoutEnCurso = false;
+        this.estado.cantidadCarrito = {};
+      }
+      this.actualizarPanelPedidos();
+      this.actualizarCheckout();
       this.actualizarBarraSesion();
       this.aplicarEstadoAControles();
       this.pintarProductos();
@@ -300,20 +437,134 @@ class UcjcDescubrimiento extends HTMLElement {
     this.dejarDeEscucharSesion = escuchar(EVENTO_SESION_CAMBIADA, this.alCambiarSesion);
   }
 
+  // Los cinco contratos nuevos, cada listener se quita al desmontar el componente.
+  escucharContratosDiciembre() {
+    (this.dejarDeEscucharContratos || []).forEach((quitar) => quitar?.());
+    this.dejarDeEscucharContratos = [];
+    const registrar = (nombre, fn) => {
+      // Mismo protocolo ucjcCampus que ya usa el repositorio para la sesión.
+      this.dejarDeEscucharContratos.push(escuchar(nombre, fn));
+    };
+
+    registrar(EVENTO_CARRITO_CAMBIADO, (evento) => {
+      const dato = evento.detail || {};
+      if (!Array.isArray(dato.lineas)) return;
+      const cantidades = {};
+      for (const linea of dato.lineas) {
+        const id = String(linea?.productoId ?? '');
+        const cantidad = Number(linea?.cantidad);
+        if (id && Number.isFinite(cantidad) && cantidad > 0) {
+          cantidades[id] = (cantidades[id] || 0) + cantidad;
+        }
+      }
+      this.estado.cantidadCarrito = cantidades;
+      if (Number(dato.totalLineas) === 0 || !Object.keys(cantidades).length) {
+        this.estado.checkoutEnCurso = false;
+      }
+      console.info('[evento ucjc]', EVENTO_CARRITO_CAMBIADO, dato);
+      this.actualizarCheckout();
+      this.pintarProductos();
+      this.actualizarModal();
+    });
+
+    registrar(EVENTO_PREFERENCIAS_CAMBIADAS, (evento) => {
+      const dato = evento.detail || {};
+      // El contrato admite códigos BCP 47 cortos (es, en, lt, ...).
+      // Si aún no tenemos traducción para uno, mostramos español como reserva,
+      // pero sí aplicamos la densidad solicitada.
+      if (typeof dato.idioma !== 'string' || !/^[a-z]{2,3}(?:-[a-z0-9]{2,8})*$/i.test(dato.idioma)) return;
+      if (dato.densidad !== 'comoda' && dato.densidad !== 'compacta') return;
+      console.info('[evento ucjc]', EVENTO_PREFERENCIAS_CAMBIADAS, dato);
+      this.estado.idioma = dato.idioma.toLowerCase();
+      this.estado.densidad = dato.densidad;
+      this.setAttribute('data-densidad', dato.densidad);
+      // Reconstruir controles para traducirlos; no volvemos a registrar listeners de window.
+      this.pintarEstructura();
+      this.conectarEventos();
+      this.aplicarEstadoAControles();
+      this.pintarProductos();
+    });
+
+    registrar(EVENTO_CHECKOUT_INICIADO, (evento) => {
+      const dato = evento.detail || {};
+      if (!(Number(dato.totalLineas) > 0)) return;
+      console.info('[evento ucjc]', EVENTO_CHECKOUT_INICIADO, dato);
+      this.estado.checkoutEnCurso = true;
+      this.actualizarCheckout();
+      this.pintarProductos();
+      this.actualizarModal();
+    });
+
+    registrar(EVENTO_LISTA_PEDIDOS_CAMBIADA, (evento) => {
+      const dato = evento.detail || {};
+      console.info('[evento ucjc]', EVENTO_LISTA_PEDIDOS_CAMBIADA, dato);
+      if (dato.usuarioId == null || Number(dato.totalPedidos) === 0) {
+        this.estado.resumenPedidos = null;
+      } else {
+        this.estado.resumenPedidos = {
+          usuarioId: String(dato.usuarioId),
+          totalPedidos: Number(dato.totalPedidos),
+          ultimoPedidoId: dato.ultimoPedidoId == null ? null : String(dato.ultimoPedidoId)
+        };
+      }
+      // El contrato también se emite al cargar o refrescar «Mis pedidos».
+      // Eso NO significa que el checkout haya terminado: se desbloquea cuando
+      // Compra anuncia el carrito vacío, o cuando se cierra la sesión.
+      this.actualizarPanelPedidos();
+      this.actualizarCheckout();
+      this.pintarProductos();
+      this.actualizarModal();
+    });
+  }
+
+  // Al abrir se envía el precio contractual en EUR, aunque se esté mostrando USD.
+  emitirSeleccion(producto) {
+    const detail = {
+      productoId: producto ? producto.id : null,
+      nombre: producto ? producto.nombre : null,
+      precio: producto ? this.precioProducto(producto, 'EUR') : null,
+      momento: new Date().toISOString()
+    };
+    console.info('[evento ucjc]', EVENTO_SELECCION_CAMBIADA, detail);
+    emitir(EVENTO_SELECCION_CAMBIADA, detail);
+  }
+
+  actualizarCheckout() {
+    const banner = this.shadowRoot.querySelector('.panel-checkout');
+    if (!banner) return;
+    banner.hidden = !this.estado.checkoutEnCurso;
+    banner.textContent = this.estado.checkoutEnCurso ? this.texto('pagoEnCurso') : '';
+  }
+
+  actualizarPanelPedidos() {
+    const panel = this.shadowRoot.querySelector('.panel-pedidos');
+    if (!panel) return;
+    const dato = this.estado.resumenPedidos;
+    const usuarioId = this.estado.usuarioActivo?.id;
+    const mostrar = !!dato && usuarioId != null && String(usuarioId) === dato.usuarioId && dato.totalPedidos > 0;
+    panel.hidden = !mostrar;
+    if (!mostrar) return;
+    panel.querySelector('h3').textContent = this.texto('yaPedidos');
+    panel.querySelector('p').textContent = dato.ultimoPedidoId
+      ? `${this.texto('ultimoPedido')} ${dato.ultimoPedidoId}. ${this.texto('mensajeVuelve')}`
+      : this.texto('mensajeVuelve');
+    panel.querySelector('button').textContent = this.texto('explorarCatalogo');
+  }
+
   pintarEstructura() {
     this.shadowRoot.innerHTML = `
-      <style>${ESTILOS}${ESTILOS_AVISO}${ESTILOS_FAVORITOS}</style>
+      <style>${ESTILOS}${ESTILOS_AVISO}${ESTILOS_FAVORITOS}${ESTILOS_CONTRATOS_DICIEMBRE}</style>
 
       <header class="barra-superior">
         <div class="lateral lateral-izq">
-          <slot name="usuario"><span class="hueco">Usuario</span></slot>
+          <slot name="usuario"><span class="hueco">${this.texto('usuario')}</span></slot>
         </div>
         <form class="barra-busqueda" role="search">
-          <input type="search" name="q" placeholder="Buscar productos..." aria-label="Buscar productos" />
-          <button type="submit">Buscar</button>
+          <input type="search" name="q" placeholder="${this.texto('buscarProductos')}" aria-label="${this.texto('buscarProductos')}" />
+          <button type="submit">${this.texto('buscar')}</button>
         </form>
         <div class="lateral lateral-der">
-          <slot name="carrito"><span class="hueco">Carrito</span></slot>
+          <slot name="carrito"><span class="hueco">${this.texto('carrito')}</span></slot>
         </div>
       </header>
 
@@ -322,48 +573,53 @@ class UcjcDescubrimiento extends HTMLElement {
         <div class="controles-subbarra">
           <button type="button" class="btn-bf" aria-pressed="false">${CAMPANA.etiqueta}</button>
           <div class="selector-moneda" role="group" aria-label="Seleccionar moneda">
-            <span>Moneda:</span>
+            <span>${this.texto('moneda')}</span>
             <button type="button" data-moneda="EUR" aria-pressed="true">€ EUR</button>
             <button type="button" data-moneda="USD" aria-pressed="false">$ USD</button>
           </div>
         </div>
       </div>
       <div class="banner-bf" hidden>
-        <p><strong>${CAMPANA.etiqueta}</strong>: hasta -${DESCUENTO_MAXIMO}% en artículos seleccionados</p>
-        <button type="button" class="btn-ver-ofertas" aria-pressed="false">Ver ofertas</button>
+        <p><strong>${CAMPANA.etiqueta}</strong>: ${this.texto('hasta')} -${DESCUENTO_MAXIMO}% ${this.texto('campanaTexto')}</p>
+        <button type="button" class="btn-ver-ofertas" aria-pressed="false">${this.texto('verOfertas')}</button>
       </div>
 
+      <p class="panel-checkout" role="status" aria-live="polite" hidden></p>
+      <section class="panel-pedidos" aria-label="${this.texto('yaPedidos')}" hidden>
+        <h3></h3><p></p><button type="button" data-accion="volver-catalogo"></button>
+      </section>
+
       <nav class="navegacion" aria-label="Categorías">
-        <button type="button" class="tab-ofertas" aria-pressed="false" hidden>Ofertas</button>
-        <button data-categoria="todo" aria-current="true">Todo</button>
-        ${CATEGORIAS.map((c) => `<button data-categoria="${c.id}">${c.nombre}</button>`).join('')}
-        <button type="button" class="tab-favoritos" aria-current="false">♡ Favoritos</button>
+        <button type="button" class="tab-ofertas" aria-pressed="false" hidden>${this.texto('ofertas')}</button>
+        <button data-categoria="todo" aria-current="true">${this.texto('todo')}</button>
+        ${CATEGORIAS.map((c) => `<button data-categoria="${c.id}">${escapar(this.nombreCategoriaVisible(c.nombre))}</button>`).join('')}
+        <button type="button" class="tab-favoritos" aria-current="false">♡ ${this.texto('favoritos')}</button>
       </nav>
 
       <div class="cuerpo">
-        <button type="button" class="btn-filtros" aria-expanded="false" aria-controls="panel-filtros">Filtros</button>
+        <button type="button" class="btn-filtros" aria-expanded="false" aria-controls="panel-filtros">${this.texto('filtros')}</button>
         <aside class="filtros" id="panel-filtros" aria-label="Filtros">
           <section>
-            <h3>Precio máximo: <span class="valor-precio">${this.formatearPrecio(this.estado.precioMax)}</span></h3>
+            <h3>${this.texto('precioMaximo')} <span class="valor-precio">${this.formatearPrecio(this.estado.precioMax)}</span></h3>
             <input type="range" name="precio" min="0" max="${PRECIO_MAXIMO.EUR}" step="5" value="${PRECIO_MAXIMO.EUR}" aria-label="Precio máximo" />
           </section>
           <section>
-            <h3>Talla</h3>
+            <h3>${this.texto('talla')}</h3>
             <div class="tallas">
               ${TALLAS.map((t) => `<button type="button" data-talla="${t}" aria-pressed="false">${t}</button>`).join('')}
             </div>
           </section>
-          <button type="button" class="limpiar">Limpiar filtros</button>
+          <button type="button" class="limpiar">${this.texto('limpiarFiltros')}</button>
         </aside>
 
         <main>
           <div class="cabecera-resultados">
             <p class="contador" aria-live="polite"></p>
             <select name="orden" aria-label="Ordenar">
-              <option value="relevancia">Relevancia</option>
-              <option value="precio-asc">Precio: menor a mayor</option>
-              <option value="precio-desc">Precio: mayor a menor</option>
-              <option value="nombre">Nombre (A-Z)</option>
+              <option value="relevancia">${this.texto('relevancia')}</option>
+              <option value="precio-asc">${this.texto('precioAsc')}</option>
+              <option value="precio-desc">${this.texto('precioDesc')}</option>
+              <option value="nombre">${this.texto('nombreAZ')}</option>
             </select>
           </div>
           <div class="chips" role="group" aria-label="Filtros activos" hidden></div>
@@ -379,14 +635,16 @@ class UcjcDescubrimiento extends HTMLElement {
 
     this.actualizarBarraSesion();
     this.actualizarModal();
+    this.actualizarCheckout();
+    this.actualizarPanelPedidos();
   }
 
   actualizarBarraSesion() {
     const contenedor = this.shadowRoot.querySelector('#sesion-container');
     const usuario = this.estado.usuarioActivo;
     contenedor.textContent = usuario
-      ? `Sesión iniciada: ${usuario.nombre || usuario.email || usuario.id}`
-      : 'Navegando como invitado';
+      ? `${this.texto('sesion')} ${usuario.nombre || usuario.email || usuario.id}`
+      : this.texto('invitado');
   }
 
   actualizarModal() {
@@ -402,27 +660,27 @@ class UcjcDescubrimiento extends HTMLElement {
       <div class="modal-overlay" data-accion="cerrar">
         <div class="modal-contenido" role="dialog" aria-modal="true" aria-labelledby="modal-titulo" tabindex="-1" data-producto="${escapar(prod.id)}">
           <div class="imagen modal-imagen">${imagenProducto(prod, escapar)}${this.insigniaOferta(prod)}</div>
-          <h3 id="modal-titulo">${escapar(prod.nombre)}</h3>
+          <h3 id="modal-titulo">${escapar(this.nombreProducto(prod))}</h3>
           <p class="precio">${this.htmlPrecio(prod)}</p>
-          ${prod.descripcion ? `<p class="descripcion">${escapar(prod.descripcion)}</p>` : ''}
-          <p><strong>Categoría:</strong> ${escapar(this.nombreCategoria(prod.categoria))}</p>
+          ${prod.descripcion ? `<p class="descripcion">${escapar(this.descripcionProducto(prod))}</p>` : ''}
+          <p><strong>${this.texto('categoria')}</strong> ${escapar(this.nombreCategoriaVisible(this.nombreCategoria(prod.categoria)))}</p>
           ${
             prod.tallas.length
               ? `
                 <div>
-                  <strong>Talla:</strong>
+                  <strong>${this.texto('talla')}:</strong>
                   <div class="selector-talla" role="group" aria-label="Talla de ${escapar(prod.nombre)}">
                     ${this.botonesTalla(prod)}
                   </div>
                 </div>
               `
-              : '<p><strong>Talla:</strong> única</p>'
+              : `<p><strong>${this.texto('talla')}:</strong> ${this.texto('tallaUnica')}</p>`
           }
           <p class="error-talla" role="alert" hidden></p>
           <div class="acciones-modal">
-            <button type="button" class="btn-anadir-modal" data-accion="anadir" data-id="${escapar(prod.id)}" aria-label="Añadir ${escapar(prod.nombre)} al carrito">Añadir al carrito</button>
+            <button type="button" class="btn-anadir-modal" data-accion="anadir" data-id="${escapar(prod.id)}" aria-label="${this.texto('anadirCarrito')} ${escapar(this.nombreProducto(prod))}" ${this.estado.checkoutEnCurso ? 'disabled' : ''}>${this.texto('anadirCarrito')}</button>
             ${this.botonFavorito(prod, true)}
-            <button type="button" class="btn-cerrar-modal" data-accion="cerrar">Cerrar</button>
+            <button type="button" class="btn-cerrar-modal" data-accion="cerrar">${this.texto('cerrar')}</button>
           </div>
         </div>
       </div>
@@ -441,11 +699,14 @@ class UcjcDescubrimiento extends HTMLElement {
     this.elementoPrevio = disparador;
     this.estado.productoSeleccionado = { ...producto };
     this.actualizarModal();
+    this.emitirSeleccion(producto);
   }
 
   cerrarModal() {
+    if (!this.estado.productoSeleccionado) return;
     this.estado.productoSeleccionado = null;
     this.actualizarModal();
+    this.emitirSeleccion(null);
     // Devuelve el foco al botón que abrió la ficha, si sigue en pantalla
     if (this.elementoPrevio && this.elementoPrevio.isConnected) this.elementoPrevio.focus();
     this.elementoPrevio = null;
@@ -516,6 +777,12 @@ class UcjcDescubrimiento extends HTMLElement {
     formBusqueda.addEventListener('submit', (e) => {
       e.preventDefault();
       aplicarBusqueda();
+    });
+
+    raiz.querySelector('.panel-pedidos').addEventListener('click', (e) => {
+      if (!e.target.closest('[data-accion="volver-catalogo"]')) return;
+      this.estado.soloFavoritos = false;
+      this.limpiarFiltros();
     });
 
     raiz.querySelector('.navegacion').addEventListener('click', (e) => {
@@ -611,6 +878,10 @@ class UcjcDescubrimiento extends HTMLElement {
     }
     if (boton.dataset.accion === 'talla') this.elegirTalla(producto, boton.dataset.talla);
     if (boton.dataset.accion === 'anadir') {
+      if (this.estado.checkoutEnCurso) {
+        this.mostrarAviso(this.texto('pagoAviso'), 'error');
+        return;
+      }
       if (this.necesitaTalla(producto)) {
         this.mostrarErrorTalla(ambito);
         return;
@@ -667,8 +938,11 @@ class UcjcDescubrimiento extends HTMLElement {
     clearTimeout(this.temporizadorBusqueda);
     // Vuelve todo al estado inicial, moneda incluida (EUR); solo se conservan la sesión, el catálogo y las tallas elegidas
     // (Black Friday no es un filtro: la campaña sigue encendida aunque se limpien los filtros)
-    const { listaProductos, usuarioActivo, tallaElegida, campanaActiva, favoritos, soloFavoritos, moneda } = this.estado;
-    this.estado = { ...this.estadoInicial(), listaProductos, usuarioActivo, tallaElegida, campanaActiva, favoritos, soloFavoritos };
+    const { listaProductos, usuarioActivo, tallaElegida, campanaActiva, favoritos, soloFavoritos, moneda,
+      idioma, densidad, cantidadCarrito, checkoutEnCurso, resumenPedidos } = this.estado;
+    this.estado = { ...this.estadoInicial(), listaProductos, usuarioActivo, tallaElegida,
+      campanaActiva, favoritos, soloFavoritos, idioma, densidad, cantidadCarrito,
+      checkoutEnCurso, resumenPedidos };
     this.aplicarEstadoAControles();
     this.pintarProductos();
     // Si al limpiar la moneda vuelve a EUR, Compra tiene que enterarse
@@ -684,7 +958,7 @@ class UcjcDescubrimiento extends HTMLElement {
   // Cada palabra escrita debe aparecer en alguno de los dos textos.
   coincideBusqueda(producto, busqueda) {
     const categoria = CATEGORIAS.find((c) => c.id === producto.categoria);
-    const texto = normalizar(`${producto.nombre} ${categoria ? categoria.nombre : ''}`);
+    const texto = normalizar(`${producto.nombre} ${this.nombreProducto(producto)} ${categoria ? categoria.nombre : ''} ${categoria ? this.nombreCategoriaVisible(categoria.nombre) : ''}`);
     return busqueda.split(/\s+/).every((palabra) => texto.includes(palabra));
   }
 
@@ -706,7 +980,7 @@ class UcjcDescubrimiento extends HTMLElement {
 
     if (orden === 'precio-asc') lista.sort((a, b) => this.precioProducto(a) - this.precioProducto(b));
     if (orden === 'precio-desc') lista.sort((a, b) => this.precioProducto(b) - this.precioProducto(a));
-    if (orden === 'nombre') lista.sort((a, b) => a.nombre.localeCompare(b.nombre));
+    if (orden === 'nombre') lista.sort((a, b) => this.nombreProducto(a).localeCompare(this.nombreProducto(b)));
 
     return lista;
   }
@@ -715,8 +989,8 @@ class UcjcDescubrimiento extends HTMLElement {
     const lista = this.productosFiltrados();
     const raiz = this.shadowRoot;
     raiz.querySelector('.contador').textContent = this.estado.soloFavoritos
-      ? `${lista.length} favorito${lista.length === 1 ? '' : 's'}`
-      : `${lista.length} producto${lista.length === 1 ? '' : 's'}`;
+      ? `${lista.length} ${this.texto('favoritos').toLowerCase()}`
+      : `${lista.length} ${this.texto('unidades')}`;
     this.pintarChips();
     this.pintarNotaTalla();
 
@@ -725,12 +999,15 @@ class UcjcDescubrimiento extends HTMLElement {
           <article class="tarjeta" data-producto="${escapar(p.id)}">
             <div class="imagen">${imagenProducto(p, escapar)}${this.insigniaOferta(p)}${this.botonFavorito(p)}</div>
             <div class="info">
-              <h4>${escapar(p.nombre)}</h4>
+              <h4>${escapar(this.nombreProducto(p))}</h4>
+              ${(this.estado.cantidadCarrito[p.id] || 0) > 0
+                ? `<span class="etiqueta-carrito">${this.texto('enCarrito')} (${this.estado.cantidadCarrito[p.id]})</span>`
+                : ''}
               <span class="precio">${this.htmlPrecio(p)}</span>
               ${
                 p.tallas.length
                   ? `
-                    <div class="selector-talla" role="group" aria-label="Talla de ${escapar(p.nombre)}">
+                    <div class="selector-talla" role="group" aria-label="${this.texto('talla')} ${escapar(this.nombreProducto(p))}">
                       ${this.botonesTalla(p)}
                     </div>
                   `
@@ -738,8 +1015,8 @@ class UcjcDescubrimiento extends HTMLElement {
               }
               <p class="error-talla" role="alert" hidden></p>
               <div class="acciones">
-                <button class="btn-ver" data-accion="ver" data-id="${p.id}" aria-label="Ver detalles de ${escapar(p.nombre)}">Ver</button>
-                <button class="btn-anadir" data-accion="anadir" data-id="${p.id}" aria-label="Añadir ${escapar(p.nombre)} al carrito">Añadir</button>
+                <button class="btn-ver" data-accion="ver" data-id="${p.id}" aria-label="${this.texto('detalles')} ${escapar(this.nombreProducto(p))}">${this.texto('ver')}</button>
+                <button class="btn-anadir" data-accion="anadir" data-id="${p.id}" aria-label="${this.texto('anadirCarrito')} ${escapar(this.nombreProducto(p))}" ${this.estado.checkoutEnCurso ? 'disabled' : ''}>${this.texto('anadir')}</button>
               </div>
             </div>
           </article>
@@ -748,12 +1025,12 @@ class UcjcDescubrimiento extends HTMLElement {
           <div class="vacio">
             <p>${this.estado.soloFavoritos
               ? this.estado.favoritos.length
-                ? 'No hay favoritos con estos filtros.'
-                : 'Todavía no tienes productos favoritos.'
-              : 'No hay productos con estos filtros.'}</p>
+                ? this.texto('favoritosFiltrados')
+                : this.texto('sinFavoritos')
+              : this.texto('sinResultados')}</p>
             ${this.estado.soloFavoritos && !this.estado.favoritos.length
-              ? '<button type="button" class="btn-limpiar-vacio" data-accion="catalogo">Ver catálogo</button>'
-              : '<button type="button" class="btn-limpiar-vacio" data-accion="limpiar">Limpiar filtros</button>'}
+              ? `<button type="button" class="btn-limpiar-vacio" data-accion="catalogo">${this.texto('verCatalogo')}</button>`
+              : `<button type="button" class="btn-limpiar-vacio" data-accion="limpiar">${this.texto('limpiarFiltros')}</button>`}
           </div>
         `;
   }
@@ -762,16 +1039,16 @@ class UcjcDescubrimiento extends HTMLElement {
   pintarChips() {
     const { busquedaTexto, categoria, precioMax, tallas, moneda } = this.estado;
     const chips = [];
-    if (this.estado.busqueda) chips.push({ quitar: 'busqueda', texto: `Búsqueda: ${busquedaTexto}` });
-    if (this.estado.soloOfertas) chips.push({ quitar: 'ofertas', texto: 'Solo ofertas' });
-    if (categoria !== 'todo') chips.push({ quitar: 'categoria', texto: this.nombreCategoria(categoria) });
-    if (precioMax < PRECIO_MAXIMO[moneda]) chips.push({ quitar: 'precio', texto: `Hasta ${this.formatearPrecio(precioMax)}` });
-    tallas.forEach((t) => chips.push({ quitar: 'talla', valor: t, texto: `Talla ${t}` }));
+    if (this.estado.busqueda) chips.push({ quitar: 'busqueda', texto: `${this.texto('busquedaChip')}: ${busquedaTexto}` });
+    if (this.estado.soloOfertas) chips.push({ quitar: 'ofertas', texto: this.texto('ofertasChip') });
+    if (categoria !== 'todo') chips.push({ quitar: 'categoria', texto: this.nombreCategoriaVisible(this.nombreCategoria(categoria)) });
+    if (precioMax < PRECIO_MAXIMO[moneda]) chips.push({ quitar: 'precio', texto: `${this.texto('hastaChip')} ${this.formatearPrecio(precioMax)}` });
+    tallas.forEach((t) => chips.push({ quitar: 'talla', valor: t, texto: `${this.texto('tamanio')} ${t}` }));
 
     const contenedor = this.shadowRoot.querySelector('.chips');
     contenedor.hidden = chips.length === 0;
     contenedor.innerHTML = chips.map((c) => `
-      <button type="button" class="chip" data-quitar="${c.quitar}" data-valor="${escapar(c.valor || '')}" aria-label="Quitar filtro: ${escapar(c.texto)}">
+      <button type="button" class="chip" data-quitar="${c.quitar}" data-valor="${escapar(c.valor || '')}" aria-label="${this.texto('quitarFiltro')}: ${escapar(c.texto)}">
         ${escapar(c.texto)} <span aria-hidden="true">&times;</span>
       </button>
     `).join('');
@@ -784,9 +1061,7 @@ class UcjcDescubrimiento extends HTMLElement {
       ? this.estado.listaProductos.filter((p) => !p.tallas.length && this.cumpleFiltros(p, true)).length
       : 0;
     nota.hidden = ocultos === 0;
-    nota.textContent = ocultos
-      ? `${ocultos} producto${ocultos === 1 ? '' : 's'} de talla única no se muestra${ocultos === 1 ? '' : 'n'} con el filtro de talla.`
-      : '';
+    nota.textContent = ocultos ? this.texto('ocultosTalla')(ocultos) : '';
   }
 
   quitarFiltro(tipo, valor) {
@@ -835,7 +1110,7 @@ class UcjcDescubrimiento extends HTMLElement {
   mostrarErrorTalla(tarjeta) {
     tarjeta.classList.add('falta-talla');
     const mensaje = tarjeta.querySelector('.error-talla');
-    mensaje.textContent = 'Selecciona una talla';
+    mensaje.textContent = this.texto('seleccionaTalla');
     mensaje.hidden = false;
     tarjeta.querySelector('[data-accion="talla"]')?.focus();
   }
@@ -850,16 +1125,19 @@ class UcjcDescubrimiento extends HTMLElement {
   // Contrato ucjc:descubrimiento:anadir-al-carrito@1 (emisor: Descubrimiento, consumidor: Compra).
   // Solo los 4 campos firmados: no añadir ni renombrar campos sin pasar por el repo de contratos.
   anadirAlCarrito(producto) {
+    if (this.estado.checkoutEnCurso) {
+      this.mostrarAviso(this.texto('pagoAviso'), 'error');
+      return;
+    }
     emitir(EVENTO_ANADIR_AL_CARRITO, {
       productoId: producto.id,
       nombre: producto.nombre,
-      // El contrato fija el precio en euros: se envía siempre en EUR (ya con la rebaja si hay campaña),
-      // aunque en pantalla se esté viendo en dólares.
+      // Mantener precio contractual siempre en EUR, aunque el catálogo muestre USD.
       precio: this.precioProducto(producto, 'EUR'),
       cantidad: 1,
     });
     const talla = this.estado.tallaElegida[producto.id];
-    this.mostrarAviso(`Producto añadido: ${producto.nombre}${talla ? ` (talla ${talla})` : ''}, ${this.formatearPrecio(this.precioProducto(producto))}`, 'anadido');
+    this.mostrarAviso(`${this.texto('avisoAnadido')} ${this.nombreProducto(producto)}${talla ? ` (${this.texto('tamanio')} ${talla})` : ''}, ${this.formatearPrecio(this.precioProducto(producto))}`, 'anadido');
   }
 
   // Muestra un aviso abajo de la pantalla el tiempo suficiente para leerlo
@@ -910,6 +1188,7 @@ class UcjcDescubrimiento extends HTMLElement {
 
   // Refleja el estado (por ejemplo el leído de la URL) en los controles de la pantalla
   aplicarEstadoAControles() {
+    this.setAttribute('data-densidad', this.estado.densidad);
     const raiz = this.shadowRoot;
     const e = this.estado;
     raiz.querySelector('input[name="q"]').value = e.busquedaTexto;
@@ -923,7 +1202,7 @@ class UcjcDescubrimiento extends HTMLElement {
     raiz.querySelector('.tab-ofertas').setAttribute('aria-pressed', String(e.soloOfertas));
     const verOfertas = raiz.querySelector('.btn-ver-ofertas');
     verOfertas.setAttribute('aria-pressed', String(e.soloOfertas));
-    verOfertas.textContent = e.soloOfertas ? 'Ver todo el catálogo' : 'Ver ofertas';
+    verOfertas.textContent = e.soloOfertas ? this.texto('verTodo') : this.texto('verOfertas');
     raiz.querySelectorAll('.selector-moneda button').forEach((b) =>
       b.setAttribute('aria-pressed', String(b.dataset.moneda === e.moneda))
     );
