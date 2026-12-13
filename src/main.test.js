@@ -1,3 +1,4 @@
+
 import { describe, it, expect, beforeEach, afterEach } from 'vitest';
 import './main.js';
 import { PRODUCTOS } from './productos.js';
@@ -201,7 +202,13 @@ describe('ucjc-presentacion-campus@1 (reglas 6 y 7)', () => {
     montar();
     boton('[data-moneda="USD"]').click();
     expect(llamadas.emitir).toEqual([EV_CAMPANA, EV_MONEDA, EV_MONEDA]);
-    expect(llamadas.escuchar).toEqual(['ucjc:identidad:sesion-cambiada@1']);
+    expect(llamadas.escuchar).toEqual(expect.arrayContaining([
+      'ucjc:identidad:sesion-cambiada@1',
+      'ucjc:compra:carrito-cambiado@1',
+      'ucjc:identidad:preferencias-cambiadas@1',
+      'ucjc:compra:checkout-iniciado@1',
+      'ucjc:datos:lista-pedidos-cambiada@1',
+    ]));
     // El detail que llega a los consumidores es el mismo
     expect(de(EV_MONEDA).map((d) => d.moneda)).toEqual(['EUR', 'USD']);
   });
@@ -218,7 +225,7 @@ describe('ucjc-presentacion-campus@1 (reglas 6 y 7)', () => {
     const llamadas = campusFalso();
     montar();
     elemento.remove();
-    expect(llamadas.quitados).toEqual(['ucjc:identidad:sesion-cambiada@1']);
+    expect(llamadas.quitados).toEqual(expect.arrayContaining(llamadas.escuchar));
   });
 
   it('sin ucjcCampus también deja de escuchar la sesión al quitar la pieza', () => {
