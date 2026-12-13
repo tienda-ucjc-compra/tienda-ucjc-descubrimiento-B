@@ -138,24 +138,159 @@ function p(e, t) {
 	let n = d();
 	return n ? n.escuchar(e, t) : (window.addEventListener(e, t), () => window.removeEventListener(e, t));
 }
-var m = {
+var m = "ucjc:descubrimiento:seleccion-cambiada@1", h = "ucjc:compra:carrito-cambiado@1", g = "ucjc:identidad:preferencias-cambiadas@1", _ = "ucjc:compra:checkout-iniciado@1", v = "ucjc:datos:lista-pedidos-cambiada@1", y = {
+	es: {
+		buscar: "Buscar",
+		buscarProductos: "Buscar productos...",
+		usuario: "Usuario",
+		carrito: "Carrito",
+		invitado: "Navegando como invitado",
+		sesion: "Sesión iniciada:",
+		moneda: "Moneda:",
+		todo: "Todo",
+		favoritos: "Favoritos",
+		ofertas: "Ofertas",
+		verOfertas: "Ver ofertas",
+		verTodo: "Ver todo el catálogo",
+		precioMaximo: "Precio máximo:",
+		talla: "Talla",
+		limpiarFiltros: "Limpiar filtros",
+		filtros: "Filtros",
+		relevancia: "Relevancia",
+		precioAsc: "Precio: menor a mayor",
+		precioDesc: "Precio: mayor a menor",
+		nombreAZ: "Nombre (A-Z)",
+		ver: "Ver",
+		anadir: "Añadir",
+		anadirCarrito: "Añadir al carrito",
+		cerrar: "Cerrar",
+		categoria: "Categoría:",
+		tallaUnica: "única",
+		seleccionaTalla: "Selecciona una talla",
+		sinResultados: "No hay productos con estos filtros.",
+		sinFavoritos: "Todavía no tienes productos favoritos.",
+		favoritosFiltrados: "No hay favoritos con estos filtros.",
+		verCatalogo: "Ver catálogo",
+		detalles: "Ver detalles de",
+		enCarrito: "En el carrito",
+		pagoEnCurso: "Pago en curso: no añadas más productos al carrito.",
+		yaPedidos: "Vuelve a comprar",
+		ultimoPedido: "Último pedido:",
+		explorarCatalogo: "Explorar catálogo",
+		antes: "Antes",
+		ahora: "Ahora",
+		verFavoritos: "Añadir a favoritos",
+		quitarFavoritos: "Quitar de favoritos",
+		inicioSesionFavoritos: "Inicio de sesión necesario para añadir a favoritos",
+		favoritosVacio: "Inicio de sesión necesario para ver tus favoritos",
+		unidades: "productos",
+		avisoAnadido: "Producto añadido:",
+		campanaTexto: "en artículos seleccionados",
+		hasta: "hasta",
+		pagoAviso: "Hay un pago en curso.",
+		mensajeVuelve: "Consulta el catálogo para encontrar productos que quieras volver a comprar.",
+		busquedaChip: "Búsqueda",
+		ofertasChip: "Solo ofertas",
+		hastaChip: "Hasta",
+		quitarFiltro: "Quitar filtro",
+		tamanio: "Talla",
+		seleccionarTalla: "Selecciona una talla",
+		ocultosTalla: (e) => `${e} producto${e === 1 ? "" : "s"} de talla única no se muestra${e === 1 ? "" : "n"} con el filtro de talla.`,
+		favoritoAnadido: "Añadido a favoritos",
+		favoritoQuitado: "Eliminado de favoritos"
+	},
+	en: {
+		buscar: "Search",
+		buscarProductos: "Search products...",
+		usuario: "User",
+		carrito: "Cart",
+		invitado: "Browsing as a guest",
+		sesion: "Signed in:",
+		moneda: "Currency:",
+		todo: "All",
+		favoritos: "Favorites",
+		ofertas: "Deals",
+		verOfertas: "See deals",
+		verTodo: "View full catalog",
+		precioMaximo: "Maximum price:",
+		talla: "Size",
+		limpiarFiltros: "Clear filters",
+		filtros: "Filters",
+		relevancia: "Relevance",
+		precioAsc: "Price: low to high",
+		precioDesc: "Price: high to low",
+		nombreAZ: "Name (A-Z)",
+		ver: "View",
+		anadir: "Add",
+		anadirCarrito: "Add to cart",
+		cerrar: "Close",
+		categoria: "Category:",
+		tallaUnica: "one size",
+		seleccionaTalla: "Select a size",
+		sinResultados: "No products match these filters.",
+		sinFavoritos: "You have no favorite products yet.",
+		favoritosFiltrados: "No favorites match these filters.",
+		verCatalogo: "View catalog",
+		detalles: "View details of",
+		enCarrito: "In cart",
+		pagoEnCurso: "Checkout in progress: do not add more products.",
+		yaPedidos: "Shop again",
+		ultimoPedido: "Last order:",
+		explorarCatalogo: "Explore catalog",
+		antes: "Before",
+		ahora: "Now",
+		verFavoritos: "Add to favorites",
+		quitarFavoritos: "Remove from favorites",
+		inicioSesionFavoritos: "Sign in to add products to favorites",
+		favoritosVacio: "Sign in to see your favorites",
+		unidades: "products",
+		avisoAnadido: "Product added:",
+		campanaTexto: "on selected products",
+		hasta: "up to",
+		pagoAviso: "Checkout is in progress.",
+		mensajeVuelve: "Browse the catalog to find products you would like to buy again.",
+		busquedaChip: "Search",
+		ofertasChip: "Deals only",
+		hastaChip: "Up to",
+		quitarFiltro: "Remove filter",
+		tamanio: "Size",
+		seleccionarTalla: "Select a size",
+		ocultosTalla: (e) => `${e} one-size product${e === 1 ? "" : "s"} hidden by the size filter.`,
+		favoritoAnadido: "Added to favorites",
+		favoritoQuitado: "Removed from favorites"
+	}
+}, b = {
+	Ropa: "Clothing",
+	Deporte: "Sports",
+	Material: "Supplies",
+	Regalos: "Gifts"
+}, x = {
+	"prod-101": ["UCJC Performance T-shirt", "Breathable quick-drying training T-shirt with the university crest."],
+	"prod-102": ["Hooded sweatshirt", "Soft cotton hoodie with kangaroo pocket."],
+	"prod-103": ["Windbreaker jacket", "Lightweight wind-resistant jacket with zip and foldable hood."],
+	"prod-104": ["Official football kit", "Official university football shirt and shorts."],
+	"prod-105": ["UCJC backpack", "Backpack with padded laptop compartment and side pockets."],
+	"prod-106": ["A4 notebook", "Hardcover notebook with 120 squared pages."],
+	"prod-107": ["Graduation mug", "Ceramic commemorative mug, dishwasher safe."],
+	"prod-108": ["Metal keyring", "Metal keyring engraved with the university crest."]
+}, S = {
 	codigo: "black-friday-2026",
 	etiqueta: "Black Friday UCJC"
-}, h = Math.max(0, ...n.map((e) => e.descuento || 0)), g = {
+}, C = Math.max(0, ...n.map((e) => e.descuento || 0)), w = {
 	EUR: 60,
 	USD: 70
-}, _ = 250, v = 4500, y = [
+}, T = 250, E = 4500, D = [
 	"relevancia",
 	"precio-asc",
 	"precio-desc",
 	"nombre"
-], b = (e) => String(e).normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase().trim(), x = {
+], O = (e) => String(e).normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase().trim(), k = {
 	"&": "&amp;",
 	"<": "&lt;",
 	">": "&gt;",
 	"\"": "&quot;",
 	"'": "&#39;"
-}, S = (e) => String(e).replace(/[&<>"']/g, (e) => x[e]), C = "\n  .aviso {\n    position: fixed;\n    bottom: 1.5rem;\n    left: 50%;\n    transform: translate(-50%, 1rem);\n    padding: .75rem 1.25rem;\n    border-radius: var(--ucjc-radius, 6px);\n    color: var(--ucjc-panel, #fbfcfb);\n    font-weight: 600;\n    box-shadow: 0 6px 20px color-mix(in srgb, var(--ucjc-ink, #1a242c) 20%, transparent);\n    opacity: 0;\n    pointer-events: none;\n    transition: opacity .25s, transform .25s;\n    z-index: 2000;\n  }\n  .aviso.visible { opacity: 1; transform: translate(-50%, 0); }\n  @media (prefers-reduced-motion: reduce) {\n    .aviso { transition: none; }\n  }\n  .aviso.anadido { background: var(--ucjc-leaf, #2f6f4e); }\n", w = "\n  .tab-favoritos { color: var(--ucjc-warn, #8a3a3a); font-weight: 700; }\n  .navegacion .tab-favoritos[aria-current=\"true\"] { border-bottom-color: var(--ucjc-warn, #8a3a3a); color: var(--ucjc-warn, #8a3a3a); }\n\n  .btn-favorito {\n    position: absolute;\n    top: .5rem;\n    right: .5rem;\n    z-index: 1;\n    display: grid;\n    place-items: center;\n    width: 2.6rem;\n    height: 2.6rem;\n    border: 1px solid var(--ucjc-edge, #d9e1dd);\n    border-radius: 50%;\n    background: var(--ucjc-panel, #fbfcfb);\n    color: var(--ucjc-muted, #5a6a76);\n    box-shadow: 0 2px 6px color-mix(in srgb, var(--ucjc-ink, #1a242c) 15%, transparent);\n    font-size: 1.5rem;\n    cursor: pointer;\n  }\n  .btn-favorito[aria-pressed=\"true\"] {\n    background: color-mix(in srgb, var(--ucjc-warn, #8a3a3a) 12%, var(--ucjc-panel, #fbfcfb));\n    border-color: color-mix(in srgb, var(--ucjc-warn, #8a3a3a) 40%, var(--ucjc-panel, #fbfcfb));\n    color: var(--ucjc-warn, #8a3a3a);\n  }\n  .btn-favorito:hover { border-color: var(--ucjc-warn, #8a3a3a); }\n\n  .btn-favorito-modal {\n    border: 1px solid var(--ucjc-warn, #8a3a3a);\n    background: var(--ucjc-panel, #fbfcfb);\n    color: var(--ucjc-warn, #8a3a3a);\n  }\n  .btn-favorito-modal[aria-pressed=\"true\"] {\n    background: color-mix(in srgb, var(--ucjc-warn, #8a3a3a) 12%, var(--ucjc-panel, #fbfcfb));\n  }\n  .aviso.error { background: var(--ucjc-warn, #8a3a3a); }\n  .aviso.favorito { background: var(--ucjc-brand, #0b3d4a); }\n", T = class extends HTMLElement {
+}, A = (e) => String(e).replace(/[&<>"']/g, (e) => k[e]), j = "\n  .aviso {\n    position: fixed;\n    bottom: 1.5rem;\n    left: 50%;\n    transform: translate(-50%, 1rem);\n    padding: .75rem 1.25rem;\n    border-radius: var(--ucjc-radius, 6px);\n    color: var(--ucjc-panel, #fbfcfb);\n    font-weight: 600;\n    box-shadow: 0 6px 20px color-mix(in srgb, var(--ucjc-ink, #1a242c) 20%, transparent);\n    opacity: 0;\n    pointer-events: none;\n    transition: opacity .25s, transform .25s;\n    z-index: 2000;\n  }\n  .aviso.visible { opacity: 1; transform: translate(-50%, 0); }\n  @media (prefers-reduced-motion: reduce) {\n    .aviso { transition: none; }\n  }\n  .aviso.anadido { background: var(--ucjc-leaf, #2f6f4e); }\n", M = "\n  .tab-favoritos { color: var(--ucjc-warn, #8a3a3a); font-weight: 700; }\n  .navegacion .tab-favoritos[aria-current=\"true\"] { border-bottom-color: var(--ucjc-warn, #8a3a3a); color: var(--ucjc-warn, #8a3a3a); }\n\n  .btn-favorito {\n    position: absolute;\n    top: .5rem;\n    right: .5rem;\n    z-index: 1;\n    display: grid;\n    place-items: center;\n    width: 2.6rem;\n    height: 2.6rem;\n    border: 1px solid var(--ucjc-edge, #d9e1dd);\n    border-radius: 50%;\n    background: var(--ucjc-panel, #fbfcfb);\n    color: var(--ucjc-muted, #5a6a76);\n    box-shadow: 0 2px 6px color-mix(in srgb, var(--ucjc-ink, #1a242c) 15%, transparent);\n    font-size: 1.5rem;\n    cursor: pointer;\n  }\n  .btn-favorito[aria-pressed=\"true\"] {\n    background: color-mix(in srgb, var(--ucjc-warn, #8a3a3a) 12%, var(--ucjc-panel, #fbfcfb));\n    border-color: color-mix(in srgb, var(--ucjc-warn, #8a3a3a) 40%, var(--ucjc-panel, #fbfcfb));\n    color: var(--ucjc-warn, #8a3a3a);\n  }\n  .btn-favorito:hover { border-color: var(--ucjc-warn, #8a3a3a); }\n\n  .btn-favorito-modal {\n    border: 1px solid var(--ucjc-warn, #8a3a3a);\n    background: var(--ucjc-panel, #fbfcfb);\n    color: var(--ucjc-warn, #8a3a3a);\n  }\n  .btn-favorito-modal[aria-pressed=\"true\"] {\n    background: color-mix(in srgb, var(--ucjc-warn, #8a3a3a) 12%, var(--ucjc-panel, #fbfcfb));\n  }\n  .aviso.error { background: var(--ucjc-warn, #8a3a3a); }\n  .aviso.favorito { background: var(--ucjc-brand, #0b3d4a); }\n", N = "\n  .panel-checkout, .panel-pedidos { margin: .75rem 1rem; padding: .8rem 1rem;\n    border: 1px solid var(--ucjc-brand, #0b3d4a);\n    border-radius: var(--ucjc-radius, 8px);\n    color: var(--ucjc-ink, #1a242c);\n    background: var(--ucjc-panel, #fbfcfb); }\n  .panel-checkout[hidden], .panel-pedidos[hidden] { display: none; }\n  .panel-pedidos h3 { margin: 0 0 .3rem; font-size: 1rem; }\n  .panel-pedidos p { margin: .25rem 0 .5rem; }\n  .panel-pedidos button { padding: .4rem .8rem; cursor: pointer;\n    border: 1px solid var(--ucjc-brand, #0b3d4a);\n    border-radius: var(--ucjc-radius, 8px);\n    background: var(--ucjc-panel, white); color: var(--ucjc-brand, #0b3d4a); }\n  .etiqueta-carrito { display: inline-block; margin: .25rem 0;\n    padding: .2rem .55rem; border-radius: var(--ucjc-radius, 8px);\n    color: var(--ucjc-brand, #0b3d4a);\n    background: var(--ucjc-panel, #fbfcfb); font-size: .82rem; font-weight: 700; }\n  :host([data-densidad=\"compacta\"]) .rejilla { gap: .5rem; grid-template-columns: repeat(auto-fill, minmax(155px, 1fr)); }\n  :host([data-densidad=\"compacta\"]) .tarjeta .info { padding: .45rem; gap: .2rem; }\n  :host([data-densidad=\"compacta\"]) .tarjeta .imagen { aspect-ratio: 1.25; }\n  :host([data-densidad=\"compacta\"]) .cuerpo { gap: .7rem; }\n  .tarjeta button:disabled, .acciones-modal button:disabled { opacity: .5; cursor: not-allowed; }\n", P = class extends HTMLElement {
 	constructor() {
 		super(), this.attachShadow({ mode: "open" }), this.estado = this.estadoInicial();
 	}
@@ -168,18 +303,35 @@ var m = {
 			soloFavoritos: !1,
 			favoritos: [],
 			categoria: "todo",
-			precioMax: g.EUR,
+			precioMax: w.EUR,
 			moneda: "EUR",
 			tallas: [],
 			orden: "relevancia",
 			productoSeleccionado: null,
 			usuarioActivo: null,
+			idioma: "es",
+			densidad: "comoda",
+			cantidadCarrito: {},
+			checkoutEnCurso: !1,
+			resumenPedidos: null,
 			listaProductos: n.map((e) => ({
 				...e,
 				tallas: [...e.tallas]
 			})),
 			tallaElegida: {}
 		};
+	}
+	texto(e) {
+		return y[this.estado.idioma]?.[e] || y.es[e] || e;
+	}
+	nombreProducto(e) {
+		return this.estado.idioma === "en" && x[e.id]?.[0] || e.nombre;
+	}
+	descripcionProducto(e) {
+		return this.estado.idioma === "en" && x[e.id]?.[1] || e.descripcion;
+	}
+	nombreCategoriaVisible(e) {
+		return this.estado.idioma === "en" && b[e] || e;
 	}
 	claveFavoritos() {
 		let e = this.estado.usuarioActivo?.id;
@@ -202,24 +354,24 @@ var m = {
 		} catch {}
 	}
 	botonFavorito(e, t = !1) {
-		let n = this.estado.favoritos.includes(e.id), r = n ? "Quitar de favoritos" : "Añadir a favoritos", i = `type="button" data-accion="favorito" data-id="${S(e.id)}" aria-pressed="${n}" aria-label="${r}: ${S(e.nombre)}"`;
-		return t ? `<button class="btn-favorito-modal" ${i}>${n ? "♥ Quitar favorito" : "♡ Añadir a favoritos"}</button>` : `<button class="btn-favorito" ${i}>${n ? "♥" : "♡"}</button>`;
+		let n = this.estado.favoritos.includes(e.id), r = n ? this.texto("quitarFavoritos") : this.texto("verFavoritos"), i = `type="button" data-accion="favorito" data-id="${A(e.id)}" aria-pressed="${n}" aria-label="${r}: ${A(e.nombre)}"`;
+		return t ? `<button class="btn-favorito-modal" ${i}>${n ? `♥ ${this.texto("quitarFavoritos")}` : `♡ ${this.texto("verFavoritos")}`}</button>` : `<button class="btn-favorito" ${i}>${n ? "♥" : "♡"}</button>`;
 	}
 	alternarFavorito(e) {
 		if (!this.claveFavoritos()) {
-			this.mostrarAviso("Inicio de sesión necesario para añadir a favoritos", "error");
+			this.mostrarAviso(this.texto("inicioSesionFavoritos"), "error");
 			return;
 		}
 		let t = this.estado.favoritos.includes(e.id);
-		this.estado.favoritos = t ? this.estado.favoritos.filter((t) => t !== e.id) : [...this.estado.favoritos, e.id], this.guardarFavoritos(), this.pintarProductos(), this.estado.productoSeleccionado && this.actualizarModal(), this.mostrarAviso(`${t ? "Eliminado de favoritos" : "Añadido a favoritos"}: ${e.nombre}`, "favorito");
+		this.estado.favoritos = t ? this.estado.favoritos.filter((t) => t !== e.id) : [...this.estado.favoritos, e.id], this.guardarFavoritos(), this.pintarProductos(), this.estado.productoSeleccionado && this.actualizarModal(), this.mostrarAviso(`${t ? this.texto("favoritoQuitado") : this.texto("favoritoAnadido")}: ${this.nombreProducto(e)}`, "favorito");
 	}
 	mostrarFavoritos() {
 		if (!this.claveFavoritos()) {
-			this.mostrarAviso("Inicio de sesión necesario para ver tus favoritos", "error");
+			this.mostrarAviso(this.texto("favoritosVacio"), "error");
 			return;
 		}
 		let e = !this.estado.soloFavoritos;
-		this.estado.soloFavoritos = e, e && (this.estado.categoria = "todo", this.estado.soloOfertas = !1, this.estado.busqueda = "", this.estado.busquedaTexto = "", this.estado.precioMax = g[this.estado.moneda], this.estado.tallas = []), this.aplicarEstadoAControles(), this.pintarProductos();
+		this.estado.soloFavoritos = e, e && (this.estado.categoria = "todo", this.estado.soloOfertas = !1, this.estado.busqueda = "", this.estado.busquedaTexto = "", this.estado.precioMax = w[this.estado.moneda], this.estado.tallas = []), this.aplicarEstadoAControles(), this.pintarProductos();
 	}
 	precioOriginal(e, t = this.estado.moneda) {
 		return t === "USD" ? e.precioUSD : e.precioEUR;
@@ -233,13 +385,13 @@ var m = {
 	}
 	htmlPrecio(e) {
 		let t = this.formatearPrecio(this.precioProducto(e));
-		return this.enOferta(e) ? `<s class="precio-antes"><span class="solo-lector">Antes </span>${this.formatearPrecio(this.precioOriginal(e))}</s> <span class="precio-oferta"><span class="solo-lector">Ahora </span>${t}</span>` : t;
+		return this.enOferta(e) ? `<s class="precio-antes"><span class="solo-lector">${this.texto("antes")} </span>${this.formatearPrecio(this.precioOriginal(e))}</s> <span class="precio-oferta"><span class="solo-lector">${this.texto("ahora")} </span>${t}</span>` : t;
 	}
 	insigniaOferta(e) {
 		return this.enOferta(e) ? `<span class="insignia-oferta">-${e.descuento}%</span>` : "";
 	}
 	formatearPrecio(e) {
-		let t = this.estado.moneda === "USD" ? "en-US" : "es-ES";
+		let t = this.estado.idioma === "en" || this.estado.moneda === "USD" ? "en-US" : "es-ES";
 		return new Intl.NumberFormat(t, {
 			style: "currency",
 			currency: this.estado.moneda
@@ -249,81 +401,134 @@ var m = {
 		d() || console.info("[descubrimiento] sin ucjcCampus: se usan los valores de reserva y window.dispatchEvent"), this.estado = {
 			...this.estadoInicial(),
 			usuarioActivo: this.estado.usuarioActivo
-		}, this.estado.favoritos = this.cargarFavoritos(), this.pintarEstructura(), this.conectarEventos(), this.escucharSesion(), this.leerUrl(), this.aplicarEstadoAControles(), this.pintarProductos(), this.emitirCampana(), this.emitirMoneda();
+		}, this.estado.favoritos = this.cargarFavoritos(), this.setAttribute("data-densidad", this.estado.densidad), this.pintarEstructura(), this.conectarEventos(), this.escucharSesion(), this.escucharContratosDiciembre(), this.leerUrl(), this.aplicarEstadoAControles(), this.pintarProductos(), this.emitirCampana(), this.emitirMoneda();
 	}
 	disconnectedCallback() {
-		this.dejarDeEscucharSesion?.(), this.dejarDeEscucharSesion = null, clearTimeout(this.temporizadorBusqueda), clearTimeout(this.temporizadorAviso);
+		this.dejarDeEscucharSesion?.(), this.dejarDeEscucharSesion = null, (this.dejarDeEscucharContratos || []).forEach((e) => e?.()), this.dejarDeEscucharContratos = [], this.estado.productoSeleccionado && (this.emitirSeleccion(null), this.estado.productoSeleccionado = null), clearTimeout(this.temporizadorBusqueda), clearTimeout(this.temporizadorAviso);
 	}
 	escucharSesion() {
 		this.alCambiarSesion = (e) => {
 			let { autenticado: t = !1, usuario: n = null } = e.detail || {};
-			this.estado.usuarioActivo = t && n?.id != null && String(n.id).trim() ? n : null, this.estado.favoritos = this.cargarFavoritos(), this.estado.usuarioActivo || (this.estado.soloFavoritos = !1), this.actualizarBarraSesion(), this.aplicarEstadoAControles(), this.pintarProductos();
+			this.estado.usuarioActivo = t && n?.id != null && String(n.id).trim() ? n : null, this.estado.favoritos = this.cargarFavoritos(), this.estado.usuarioActivo && this.estado.resumenPedidos?.usuarioId === String(this.estado.usuarioActivo.id) || (this.estado.resumenPedidos = null), this.estado.usuarioActivo || (this.estado.soloFavoritos = !1, this.estado.checkoutEnCurso = !1, this.estado.cantidadCarrito = {}), this.actualizarPanelPedidos(), this.actualizarCheckout(), this.actualizarBarraSesion(), this.aplicarEstadoAControles(), this.pintarProductos();
 		}, this.dejarDeEscucharSesion?.(), this.dejarDeEscucharSesion = p(c, this.alCambiarSesion);
+	}
+	escucharContratosDiciembre() {
+		(this.dejarDeEscucharContratos || []).forEach((e) => e?.()), this.dejarDeEscucharContratos = [];
+		let e = (e, t) => {
+			this.dejarDeEscucharContratos.push(p(e, t));
+		};
+		e(h, (e) => {
+			let t = e.detail || {};
+			if (!Array.isArray(t.lineas)) return;
+			let n = {};
+			for (let e of t.lineas) {
+				let t = String(e?.productoId ?? ""), r = Number(e?.cantidad);
+				t && Number.isFinite(r) && r > 0 && (n[t] = (n[t] || 0) + r);
+			}
+			this.estado.cantidadCarrito = n, Number(t.totalLineas) !== 0 && Object.keys(n).length || (this.estado.checkoutEnCurso = !1), console.info("[evento ucjc]", h, t), this.actualizarCheckout(), this.pintarProductos(), this.actualizarModal();
+		}), e(g, (e) => {
+			let t = e.detail || {};
+			typeof t.idioma == "string" && /^[a-z]{2,3}(?:-[a-z0-9]{2,8})*$/i.test(t.idioma) && (t.densidad === "comoda" || t.densidad === "compacta") && (console.info("[evento ucjc]", g, t), this.estado.idioma = t.idioma.toLowerCase(), this.estado.densidad = t.densidad, this.setAttribute("data-densidad", t.densidad), this.pintarEstructura(), this.conectarEventos(), this.aplicarEstadoAControles(), this.pintarProductos());
+		}), e(_, (e) => {
+			let t = e.detail || {};
+			Number(t.totalLineas) > 0 && (console.info("[evento ucjc]", _, t), this.estado.checkoutEnCurso = !0, this.actualizarCheckout(), this.pintarProductos(), this.actualizarModal());
+		}), e(v, (e) => {
+			let t = e.detail || {};
+			console.info("[evento ucjc]", v, t), t.usuarioId == null || Number(t.totalPedidos) === 0 ? this.estado.resumenPedidos = null : this.estado.resumenPedidos = {
+				usuarioId: String(t.usuarioId),
+				totalPedidos: Number(t.totalPedidos),
+				ultimoPedidoId: t.ultimoPedidoId == null ? null : String(t.ultimoPedidoId)
+			}, this.actualizarPanelPedidos(), this.actualizarCheckout(), this.pintarProductos(), this.actualizarModal();
+		});
+	}
+	emitirSeleccion(e) {
+		let t = {
+			productoId: e ? e.id : null,
+			nombre: e ? e.nombre : null,
+			precio: e ? this.precioProducto(e, "EUR") : null,
+			momento: (/* @__PURE__ */ new Date()).toISOString()
+		};
+		console.info("[evento ucjc]", m, t), f(m, t);
+	}
+	actualizarCheckout() {
+		let e = this.shadowRoot.querySelector(".panel-checkout");
+		e && (e.hidden = !this.estado.checkoutEnCurso, e.textContent = this.estado.checkoutEnCurso ? this.texto("pagoEnCurso") : "");
+	}
+	actualizarPanelPedidos() {
+		let e = this.shadowRoot.querySelector(".panel-pedidos");
+		if (!e) return;
+		let t = this.estado.resumenPedidos, n = this.estado.usuarioActivo?.id, r = !!t && n != null && String(n) === t.usuarioId && t.totalPedidos > 0;
+		e.hidden = !r, r && (e.querySelector("h3").textContent = this.texto("yaPedidos"), e.querySelector("p").textContent = t.ultimoPedidoId ? `${this.texto("ultimoPedido")} ${t.ultimoPedidoId}. ${this.texto("mensajeVuelve")}` : this.texto("mensajeVuelve"), e.querySelector("button").textContent = this.texto("explorarCatalogo"));
 	}
 	pintarEstructura() {
 		this.shadowRoot.innerHTML = `
-      <style>${r}${C}${w}</style>
+      <style>${r}${j}${M}${N}</style>
 
       <header class="barra-superior">
         <div class="lateral lateral-izq">
-          <slot name="usuario"><span class="hueco">Usuario</span></slot>
+          <slot name="usuario"><span class="hueco">${this.texto("usuario")}</span></slot>
         </div>
         <form class="barra-busqueda" role="search">
-          <input type="search" name="q" placeholder="Buscar productos..." aria-label="Buscar productos" />
-          <button type="submit">Buscar</button>
+          <input type="search" name="q" placeholder="${this.texto("buscarProductos")}" aria-label="${this.texto("buscarProductos")}" />
+          <button type="submit">${this.texto("buscar")}</button>
         </form>
         <div class="lateral lateral-der">
-          <slot name="carrito"><span class="hueco">Carrito</span></slot>
+          <slot name="carrito"><span class="hueco">${this.texto("carrito")}</span></slot>
         </div>
       </header>
 
       <div class="subbarra">
         <span id="sesion-container" class="estado-sesion" role="status"></span>
         <div class="controles-subbarra">
-          <button type="button" class="btn-bf" aria-pressed="false">${m.etiqueta}</button>
+          <button type="button" class="btn-bf" aria-pressed="false">${S.etiqueta}</button>
           <div class="selector-moneda" role="group" aria-label="Seleccionar moneda">
-            <span>Moneda:</span>
+            <span>${this.texto("moneda")}</span>
             <button type="button" data-moneda="EUR" aria-pressed="true">€ EUR</button>
             <button type="button" data-moneda="USD" aria-pressed="false">$ USD</button>
           </div>
         </div>
       </div>
       <div class="banner-bf" hidden>
-        <p><strong>${m.etiqueta}</strong>: hasta -${h}% en artículos seleccionados</p>
-        <button type="button" class="btn-ver-ofertas" aria-pressed="false">Ver ofertas</button>
+        <p><strong>${S.etiqueta}</strong>: ${this.texto("hasta")} -${C}% ${this.texto("campanaTexto")}</p>
+        <button type="button" class="btn-ver-ofertas" aria-pressed="false">${this.texto("verOfertas")}</button>
       </div>
 
+      <p class="panel-checkout" role="status" aria-live="polite" hidden></p>
+      <section class="panel-pedidos" aria-label="${this.texto("yaPedidos")}" hidden>
+        <h3></h3><p></p><button type="button" data-accion="volver-catalogo"></button>
+      </section>
+
       <nav class="navegacion" aria-label="Categorías">
-        <button type="button" class="tab-ofertas" aria-pressed="false" hidden>Ofertas</button>
-        <button data-categoria="todo" aria-current="true">Todo</button>
-        ${e.map((e) => `<button data-categoria="${e.id}">${e.nombre}</button>`).join("")}
-        <button type="button" class="tab-favoritos" aria-current="false">♡ Favoritos</button>
+        <button type="button" class="tab-ofertas" aria-pressed="false" hidden>${this.texto("ofertas")}</button>
+        <button data-categoria="todo" aria-current="true">${this.texto("todo")}</button>
+        ${e.map((e) => `<button data-categoria="${e.id}">${A(this.nombreCategoriaVisible(e.nombre))}</button>`).join("")}
+        <button type="button" class="tab-favoritos" aria-current="false">♡ ${this.texto("favoritos")}</button>
       </nav>
 
       <div class="cuerpo">
-        <button type="button" class="btn-filtros" aria-expanded="false" aria-controls="panel-filtros">Filtros</button>
+        <button type="button" class="btn-filtros" aria-expanded="false" aria-controls="panel-filtros">${this.texto("filtros")}</button>
         <aside class="filtros" id="panel-filtros" aria-label="Filtros">
           <section>
-            <h3>Precio máximo: <span class="valor-precio">${this.formatearPrecio(this.estado.precioMax)}</span></h3>
-            <input type="range" name="precio" min="0" max="${g.EUR}" step="5" value="${g.EUR}" aria-label="Precio máximo" />
+            <h3>${this.texto("precioMaximo")} <span class="valor-precio">${this.formatearPrecio(this.estado.precioMax)}</span></h3>
+            <input type="range" name="precio" min="0" max="${w.EUR}" step="5" value="${w.EUR}" aria-label="Precio máximo" />
           </section>
           <section>
-            <h3>Talla</h3>
+            <h3>${this.texto("talla")}</h3>
             <div class="tallas">
               ${t.map((e) => `<button type="button" data-talla="${e}" aria-pressed="false">${e}</button>`).join("")}
             </div>
           </section>
-          <button type="button" class="limpiar">Limpiar filtros</button>
+          <button type="button" class="limpiar">${this.texto("limpiarFiltros")}</button>
         </aside>
 
         <main>
           <div class="cabecera-resultados">
             <p class="contador" aria-live="polite"></p>
             <select name="orden" aria-label="Ordenar">
-              <option value="relevancia">Relevancia</option>
-              <option value="precio-asc">Precio: menor a mayor</option>
-              <option value="precio-desc">Precio: mayor a menor</option>
-              <option value="nombre">Nombre (A-Z)</option>
+              <option value="relevancia">${this.texto("relevancia")}</option>
+              <option value="precio-asc">${this.texto("precioAsc")}</option>
+              <option value="precio-desc">${this.texto("precioDesc")}</option>
+              <option value="nombre">${this.texto("nombreAZ")}</option>
             </select>
           </div>
           <div class="chips" role="group" aria-label="Filtros activos" hidden></div>
@@ -335,48 +540,48 @@ var m = {
       <div id="modal-container"></div>
 
       <div class="aviso" role="status" aria-live="polite" aria-atomic="true"></div>
-    `, this.actualizarBarraSesion(), this.actualizarModal();
+    `, this.actualizarBarraSesion(), this.actualizarModal(), this.actualizarCheckout(), this.actualizarPanelPedidos();
 	}
 	actualizarBarraSesion() {
 		let e = this.shadowRoot.querySelector("#sesion-container"), t = this.estado.usuarioActivo;
-		e.textContent = t ? `Sesión iniciada: ${t.nombre || t.email || t.id}` : "Navegando como invitado";
+		e.textContent = t ? `${this.texto("sesion")} ${t.nombre || t.email || t.id}` : this.texto("invitado");
 	}
 	actualizarModal() {
 		let e = this.shadowRoot.querySelector("#modal-container"), t = this.estado.productoSeleccionado;
 		t ? (e.innerHTML = `
       <div class="modal-overlay" data-accion="cerrar">
-        <div class="modal-contenido" role="dialog" aria-modal="true" aria-labelledby="modal-titulo" tabindex="-1" data-producto="${S(t.id)}">
-          <div class="imagen modal-imagen">${o(t, S)}${this.insigniaOferta(t)}</div>
-          <h3 id="modal-titulo">${S(t.nombre)}</h3>
+        <div class="modal-contenido" role="dialog" aria-modal="true" aria-labelledby="modal-titulo" tabindex="-1" data-producto="${A(t.id)}">
+          <div class="imagen modal-imagen">${o(t, A)}${this.insigniaOferta(t)}</div>
+          <h3 id="modal-titulo">${A(this.nombreProducto(t))}</h3>
           <p class="precio">${this.htmlPrecio(t)}</p>
-          ${t.descripcion ? `<p class="descripcion">${S(t.descripcion)}</p>` : ""}
-          <p><strong>Categoría:</strong> ${S(this.nombreCategoria(t.categoria))}</p>
+          ${t.descripcion ? `<p class="descripcion">${A(this.descripcionProducto(t))}</p>` : ""}
+          <p><strong>${this.texto("categoria")}</strong> ${A(this.nombreCategoriaVisible(this.nombreCategoria(t.categoria)))}</p>
           ${t.tallas.length ? `
                 <div>
-                  <strong>Talla:</strong>
-                  <div class="selector-talla" role="group" aria-label="Talla de ${S(t.nombre)}">
+                  <strong>${this.texto("talla")}:</strong>
+                  <div class="selector-talla" role="group" aria-label="Talla de ${A(t.nombre)}">
                     ${this.botonesTalla(t)}
                   </div>
                 </div>
-              ` : "<p><strong>Talla:</strong> única</p>"}
+              ` : `<p><strong>${this.texto("talla")}:</strong> ${this.texto("tallaUnica")}</p>`}
           <p class="error-talla" role="alert" hidden></p>
           <div class="acciones-modal">
-            <button type="button" class="btn-anadir-modal" data-accion="anadir" data-id="${S(t.id)}" aria-label="Añadir ${S(t.nombre)} al carrito">Añadir al carrito</button>
+            <button type="button" class="btn-anadir-modal" data-accion="anadir" data-id="${A(t.id)}" aria-label="${this.texto("anadirCarrito")} ${A(this.nombreProducto(t))}" ${this.estado.checkoutEnCurso ? "disabled" : ""}>${this.texto("anadirCarrito")}</button>
             ${this.botonFavorito(t, !0)}
-            <button type="button" class="btn-cerrar-modal" data-accion="cerrar">Cerrar</button>
+            <button type="button" class="btn-cerrar-modal" data-accion="cerrar">${this.texto("cerrar")}</button>
           </div>
         </div>
       </div>
     `, e.querySelector(".modal-contenido").focus()) : e.innerHTML = "";
 	}
 	botonesTalla(e) {
-		return e.tallas.map((t) => `<button type="button" data-accion="talla" data-id="${S(e.id)}" data-talla="${t}" aria-pressed="${this.estado.tallaElegida[e.id] === t}">${t}</button>`).join("");
+		return e.tallas.map((t) => `<button type="button" data-accion="talla" data-id="${A(e.id)}" data-talla="${t}" aria-pressed="${this.estado.tallaElegida[e.id] === t}">${t}</button>`).join("");
 	}
 	abrirModal(e, t) {
-		this.elementoPrevio = t, this.estado.productoSeleccionado = { ...e }, this.actualizarModal();
+		this.elementoPrevio = t, this.estado.productoSeleccionado = { ...e }, this.actualizarModal(), this.emitirSeleccion(e);
 	}
 	cerrarModal() {
-		this.estado.productoSeleccionado = null, this.actualizarModal(), this.elementoPrevio && this.elementoPrevio.isConnected && this.elementoPrevio.focus(), this.elementoPrevio = null;
+		this.estado.productoSeleccionado && (this.estado.productoSeleccionado = null, this.actualizarModal(), this.emitirSeleccion(null), this.elementoPrevio && this.elementoPrevio.isConnected && this.elementoPrevio.focus(), this.elementoPrevio = null);
 	}
 	teclaEnModal(e) {
 		if (!this.estado.productoSeleccionado) return;
@@ -393,20 +598,22 @@ var m = {
 		e.querySelector(".selector-moneda").addEventListener("click", (t) => {
 			let n = t.target.closest("button[data-moneda]");
 			if (!n || n.dataset.moneda === this.estado.moneda) return;
-			let r = this.estado.precioMax / g[this.estado.moneda];
+			let r = this.estado.precioMax / w[this.estado.moneda];
 			this.estado.moneda = n.dataset.moneda;
-			let i = g[this.estado.moneda];
+			let i = w[this.estado.moneda];
 			this.estado.precioMax = r >= 1 ? i : Math.min(i, Math.round(r * i / 5) * 5), e.querySelectorAll(".selector-moneda button").forEach((e) => e.setAttribute("aria-pressed", String(e.dataset.moneda === this.estado.moneda)));
 			let a = e.querySelector("input[name=\"precio\"]");
 			a.max = i, a.value = this.estado.precioMax, e.querySelector(".valor-precio").textContent = this.formatearPrecio(this.estado.precioMax), this.pintarProductos(), this.actualizarModal(), this.emitirMoneda();
 		});
 		let t = e.querySelector(".barra-busqueda"), n = t.querySelector("input[name=\"q\"]"), r = () => {
-			clearTimeout(this.temporizadorBusqueda), this.estado.busquedaTexto = n.value.trim(), this.estado.busqueda = b(n.value), this.pintarProductos();
+			clearTimeout(this.temporizadorBusqueda), this.estado.busquedaTexto = n.value.trim(), this.estado.busqueda = O(n.value), this.pintarProductos();
 		};
 		n.addEventListener("input", () => {
-			clearTimeout(this.temporizadorBusqueda), this.temporizadorBusqueda = setTimeout(r, _);
+			clearTimeout(this.temporizadorBusqueda), this.temporizadorBusqueda = setTimeout(r, T);
 		}), t.addEventListener("submit", (e) => {
 			e.preventDefault(), r();
+		}), e.querySelector(".panel-pedidos").addEventListener("click", (e) => {
+			e.target.closest("[data-accion=\"volver-catalogo\"]") && (this.estado.soloFavoritos = !1, this.limpiarFiltros());
 		}), e.querySelector(".navegacion").addEventListener("click", (e) => {
 			let t = e.target.closest("[data-categoria]");
 			t && this.cambiarCategoria(t.dataset.categoria), e.target.closest(".tab-favoritos") && this.mostrarFavoritos();
@@ -449,6 +656,10 @@ var m = {
 		if (n && t) {
 			if (e.dataset.accion === "favorito") this.alternarFavorito(n);
 			else if (e.dataset.accion === "talla" && this.elegirTalla(n, e.dataset.talla), e.dataset.accion === "anadir") {
+				if (this.estado.checkoutEnCurso) {
+					this.mostrarAviso(this.texto("pagoAviso"), "error");
+					return;
+				}
 				if (this.necesitaTalla(n)) {
 					this.mostrarErrorTalla(t);
 					return;
@@ -466,8 +677,8 @@ var m = {
 	emitirCampana() {
 		f(l, {
 			activa: this.estado.campanaActiva,
-			codigo: m.codigo,
-			etiqueta: m.etiqueta,
+			codigo: S.codigo,
+			etiqueta: S.etiqueta,
 			momento: (/* @__PURE__ */ new Date()).toISOString()
 		});
 	}
@@ -482,7 +693,7 @@ var m = {
 	}
 	limpiarFiltros() {
 		clearTimeout(this.temporizadorBusqueda);
-		let { listaProductos: e, usuarioActivo: t, tallaElegida: n, campanaActiva: r, favoritos: i, soloFavoritos: a, moneda: o } = this.estado;
+		let { listaProductos: e, usuarioActivo: t, tallaElegida: n, campanaActiva: r, favoritos: i, soloFavoritos: a, moneda: o, idioma: s, densidad: c, cantidadCarrito: l, checkoutEnCurso: u, resumenPedidos: d } = this.estado;
 		this.estado = {
 			...this.estadoInicial(),
 			listaProductos: e,
@@ -490,7 +701,12 @@ var m = {
 			tallaElegida: n,
 			campanaActiva: r,
 			favoritos: i,
-			soloFavoritos: a
+			soloFavoritos: a,
+			idioma: s,
+			densidad: c,
+			cantidadCarrito: l,
+			checkoutEnCurso: u,
+			resumenPedidos: d
 		}, this.aplicarEstadoAControles(), this.pintarProductos(), o !== this.estado.moneda && this.emitirMoneda();
 	}
 	nombreCategoria(t) {
@@ -498,7 +714,7 @@ var m = {
 		return n ? n.nombre : t;
 	}
 	coincideBusqueda(t, n) {
-		let r = e.find((e) => e.id === t.categoria), i = b(`${t.nombre} ${r ? r.nombre : ""}`);
+		let r = e.find((e) => e.id === t.categoria), i = O(`${t.nombre} ${this.nombreProducto(t)} ${r ? r.nombre : ""} ${r ? this.nombreCategoriaVisible(r.nombre) : ""}`);
 		return n.split(/\s+/).every((e) => i.includes(e));
 	}
 	cumpleFiltros(e, t = !1) {
@@ -507,32 +723,33 @@ var m = {
 	}
 	productosFiltrados() {
 		let { orden: e, listaProductos: t } = this.estado, n = t.filter((e) => this.cumpleFiltros(e) && (!this.estado.soloFavoritos || this.estado.favoritos.includes(e.id)));
-		return e === "precio-asc" && n.sort((e, t) => this.precioProducto(e) - this.precioProducto(t)), e === "precio-desc" && n.sort((e, t) => this.precioProducto(t) - this.precioProducto(e)), e === "nombre" && n.sort((e, t) => e.nombre.localeCompare(t.nombre)), n;
+		return e === "precio-asc" && n.sort((e, t) => this.precioProducto(e) - this.precioProducto(t)), e === "precio-desc" && n.sort((e, t) => this.precioProducto(t) - this.precioProducto(e)), e === "nombre" && n.sort((e, t) => this.nombreProducto(e).localeCompare(this.nombreProducto(t))), n;
 	}
 	pintarProductos() {
 		let e = this.productosFiltrados(), t = this.shadowRoot;
-		t.querySelector(".contador").textContent = this.estado.soloFavoritos ? `${e.length} favorito${e.length === 1 ? "" : "s"}` : `${e.length} producto${e.length === 1 ? "" : "s"}`, this.pintarChips(), this.pintarNotaTalla(), t.querySelector(".rejilla").innerHTML = e.length ? e.map((e) => `
-          <article class="tarjeta" data-producto="${S(e.id)}">
-            <div class="imagen">${o(e, S)}${this.insigniaOferta(e)}${this.botonFavorito(e)}</div>
+		t.querySelector(".contador").textContent = this.estado.soloFavoritos ? `${e.length} ${this.texto("favoritos").toLowerCase()}` : `${e.length} ${this.texto("unidades")}`, this.pintarChips(), this.pintarNotaTalla(), t.querySelector(".rejilla").innerHTML = e.length ? e.map((e) => `
+          <article class="tarjeta" data-producto="${A(e.id)}">
+            <div class="imagen">${o(e, A)}${this.insigniaOferta(e)}${this.botonFavorito(e)}</div>
             <div class="info">
-              <h4>${S(e.nombre)}</h4>
+              <h4>${A(this.nombreProducto(e))}</h4>
+              ${(this.estado.cantidadCarrito[e.id] || 0) > 0 ? `<span class="etiqueta-carrito">${this.texto("enCarrito")} (${this.estado.cantidadCarrito[e.id]})</span>` : ""}
               <span class="precio">${this.htmlPrecio(e)}</span>
               ${e.tallas.length ? `
-                    <div class="selector-talla" role="group" aria-label="Talla de ${S(e.nombre)}">
+                    <div class="selector-talla" role="group" aria-label="${this.texto("talla")} ${A(this.nombreProducto(e))}">
                       ${this.botonesTalla(e)}
                     </div>
                   ` : ""}
               <p class="error-talla" role="alert" hidden></p>
               <div class="acciones">
-                <button class="btn-ver" data-accion="ver" data-id="${e.id}" aria-label="Ver detalles de ${S(e.nombre)}">Ver</button>
-                <button class="btn-anadir" data-accion="anadir" data-id="${e.id}" aria-label="Añadir ${S(e.nombre)} al carrito">Añadir</button>
+                <button class="btn-ver" data-accion="ver" data-id="${e.id}" aria-label="${this.texto("detalles")} ${A(this.nombreProducto(e))}">${this.texto("ver")}</button>
+                <button class="btn-anadir" data-accion="anadir" data-id="${e.id}" aria-label="${this.texto("anadirCarrito")} ${A(this.nombreProducto(e))}" ${this.estado.checkoutEnCurso ? "disabled" : ""}>${this.texto("anadir")}</button>
               </div>
             </div>
           </article>
         `).join("") : `
           <div class="vacio">
-            <p>${this.estado.soloFavoritos ? this.estado.favoritos.length ? "No hay favoritos con estos filtros." : "Todavía no tienes productos favoritos." : "No hay productos con estos filtros."}</p>
-            ${this.estado.soloFavoritos && !this.estado.favoritos.length ? "<button type=\"button\" class=\"btn-limpiar-vacio\" data-accion=\"catalogo\">Ver catálogo</button>" : "<button type=\"button\" class=\"btn-limpiar-vacio\" data-accion=\"limpiar\">Limpiar filtros</button>"}
+            <p>${this.estado.soloFavoritos ? this.estado.favoritos.length ? this.texto("favoritosFiltrados") : this.texto("sinFavoritos") : this.texto("sinResultados")}</p>
+            ${this.estado.soloFavoritos && !this.estado.favoritos.length ? `<button type="button" class="btn-limpiar-vacio" data-accion="catalogo">${this.texto("verCatalogo")}</button>` : `<button type="button" class="btn-limpiar-vacio" data-accion="limpiar">${this.texto("limpiarFiltros")}</button>`}
           </div>
         `;
 	}
@@ -540,35 +757,35 @@ var m = {
 		let { busquedaTexto: e, categoria: t, precioMax: n, tallas: r, moneda: i } = this.estado, a = [];
 		this.estado.busqueda && a.push({
 			quitar: "busqueda",
-			texto: `Búsqueda: ${e}`
+			texto: `${this.texto("busquedaChip")}: ${e}`
 		}), this.estado.soloOfertas && a.push({
 			quitar: "ofertas",
-			texto: "Solo ofertas"
+			texto: this.texto("ofertasChip")
 		}), t !== "todo" && a.push({
 			quitar: "categoria",
-			texto: this.nombreCategoria(t)
-		}), n < g[i] && a.push({
+			texto: this.nombreCategoriaVisible(this.nombreCategoria(t))
+		}), n < w[i] && a.push({
 			quitar: "precio",
-			texto: `Hasta ${this.formatearPrecio(n)}`
+			texto: `${this.texto("hastaChip")} ${this.formatearPrecio(n)}`
 		}), r.forEach((e) => a.push({
 			quitar: "talla",
 			valor: e,
-			texto: `Talla ${e}`
+			texto: `${this.texto("tamanio")} ${e}`
 		}));
 		let o = this.shadowRoot.querySelector(".chips");
 		o.hidden = a.length === 0, o.innerHTML = a.map((e) => `
-      <button type="button" class="chip" data-quitar="${e.quitar}" data-valor="${S(e.valor || "")}" aria-label="Quitar filtro: ${S(e.texto)}">
-        ${S(e.texto)} <span aria-hidden="true">&times;</span>
+      <button type="button" class="chip" data-quitar="${e.quitar}" data-valor="${A(e.valor || "")}" aria-label="${this.texto("quitarFiltro")}: ${A(e.texto)}">
+        ${A(e.texto)} <span aria-hidden="true">&times;</span>
       </button>
     `).join("");
 	}
 	pintarNotaTalla() {
 		let e = this.shadowRoot.querySelector(".nota-talla"), t = this.estado.tallas.length ? this.estado.listaProductos.filter((e) => !e.tallas.length && this.cumpleFiltros(e, !0)).length : 0;
-		e.hidden = t === 0, e.textContent = t ? `${t} producto${t === 1 ? "" : "s"} de talla única no se muestra${t === 1 ? "" : "n"} con el filtro de talla.` : "";
+		e.hidden = t === 0, e.textContent = t ? this.texto("ocultosTalla")(t) : "";
 	}
 	quitarFiltro(e, t) {
 		let n = this.shadowRoot;
-		e === "busqueda" && (n.querySelector("input[name=\"q\"]").value = "", this.estado.busqueda = "", this.estado.busquedaTexto = "", this.pintarProductos()), e === "categoria" && this.cambiarCategoria("todo"), e === "ofertas" && this.fijarSoloOfertas(!1), e === "precio" && (this.estado.precioMax = g[this.estado.moneda], n.querySelector("input[name=\"precio\"]").value = this.estado.precioMax, n.querySelector(".valor-precio").textContent = this.formatearPrecio(this.estado.precioMax), this.pintarProductos()), e === "talla" && (this.estado.tallas = this.estado.tallas.filter((e) => e !== t), n.querySelector(`.tallas [data-talla="${t}"]`)?.setAttribute("aria-pressed", "false"), this.pintarProductos());
+		e === "busqueda" && (n.querySelector("input[name=\"q\"]").value = "", this.estado.busqueda = "", this.estado.busquedaTexto = "", this.pintarProductos()), e === "categoria" && this.cambiarCategoria("todo"), e === "ofertas" && this.fijarSoloOfertas(!1), e === "precio" && (this.estado.precioMax = w[this.estado.moneda], n.querySelector("input[name=\"precio\"]").value = this.estado.precioMax, n.querySelector(".valor-precio").textContent = this.formatearPrecio(this.estado.precioMax), this.pintarProductos()), e === "talla" && (this.estado.tallas = this.estado.tallas.filter((e) => e !== t), n.querySelector(`.tallas [data-talla="${t}"]`)?.setAttribute("aria-pressed", "false"), this.pintarProductos());
 	}
 	necesitaTalla(e) {
 		return e.tallas.length ? !e.tallas.includes(this.estado.tallaElegida[e.id]) : !1;
@@ -581,7 +798,7 @@ var m = {
 	mostrarErrorTalla(e) {
 		e.classList.add("falta-talla");
 		let t = e.querySelector(".error-talla");
-		t.textContent = "Selecciona una talla", t.hidden = !1, e.querySelector("[data-accion=\"talla\"]")?.focus();
+		t.textContent = this.texto("seleccionaTalla"), t.hidden = !1, e.querySelector("[data-accion=\"talla\"]")?.focus();
 	}
 	ocultarErrorTalla(e) {
 		e.classList.remove("falta-talla");
@@ -589,6 +806,10 @@ var m = {
 		t.textContent = "", t.hidden = !0;
 	}
 	anadirAlCarrito(e) {
+		if (this.estado.checkoutEnCurso) {
+			this.mostrarAviso(this.texto("pagoAviso"), "error");
+			return;
+		}
 		f(s, {
 			productoId: e.id,
 			nombre: e.nombre,
@@ -596,11 +817,11 @@ var m = {
 			cantidad: 1
 		});
 		let t = this.estado.tallaElegida[e.id];
-		this.mostrarAviso(`Producto añadido: ${e.nombre}${t ? ` (talla ${t})` : ""}, ${this.formatearPrecio(this.precioProducto(e))}`, "anadido");
+		this.mostrarAviso(`${this.texto("avisoAnadido")} ${this.nombreProducto(e)}${t ? ` (${this.texto("tamanio")} ${t})` : ""}, ${this.formatearPrecio(this.precioProducto(e))}`, "anadido");
 	}
 	mostrarAviso(e, t) {
 		let n = this.shadowRoot.querySelector(".aviso");
-		n.textContent = e, n.className = `aviso ${t} visible`, clearTimeout(this.temporizadorAviso), this.temporizadorAviso = setTimeout(() => n.classList.remove("visible"), v);
+		n.textContent = e, n.className = `aviso ${t} visible`, clearTimeout(this.temporizadorAviso), this.temporizadorAviso = setTimeout(() => n.classList.remove("visible"), E);
 	}
 	leerUrl() {
 		let n;
@@ -610,26 +831,27 @@ var m = {
 			return;
 		}
 		let r = this.estado, i = n.get("desc_moneda");
-		i && g[i] && (r.moneda = i), r.precioMax = g[r.moneda];
+		i && w[i] && (r.moneda = i), r.precioMax = w[r.moneda];
 		let a = Number(n.get("desc_pmax"));
-		n.has("desc_pmax") && Number.isFinite(a) && (r.precioMax = Math.min(g[r.moneda], Math.max(0, a)));
+		n.has("desc_pmax") && Number.isFinite(a) && (r.precioMax = Math.min(w[r.moneda], Math.max(0, a)));
 		let o = n.get("desc_cat");
-		o && e.some((e) => e.id === o) && (r.categoria = o), r.busquedaTexto = (n.get("desc_q") || "").trim(), r.busqueda = b(r.busquedaTexto), r.tallas = (n.get("desc_tallas") || "").split(",").filter((e) => t.includes(e));
+		o && e.some((e) => e.id === o) && (r.categoria = o), r.busquedaTexto = (n.get("desc_q") || "").trim(), r.busqueda = O(r.busquedaTexto), r.tallas = (n.get("desc_tallas") || "").split(",").filter((e) => t.includes(e));
 		let s = n.get("desc_orden");
-		y.includes(s) && (r.orden = s), r.campanaActiva = n.get("desc_bf") === "1", r.soloOfertas = r.campanaActiva && n.get("desc_ofertas") === "1";
+		D.includes(s) && (r.orden = s), r.campanaActiva = n.get("desc_bf") === "1", r.soloOfertas = r.campanaActiva && n.get("desc_ofertas") === "1";
 	}
 	aplicarEstadoAControles() {
+		this.setAttribute("data-densidad", this.estado.densidad);
 		let e = this.shadowRoot, t = this.estado;
 		e.querySelector("input[name=\"q\"]").value = t.busquedaTexto, e.querySelectorAll(".navegacion [data-categoria]").forEach((e) => e.setAttribute("aria-current", String(!t.soloFavoritos && e.dataset.categoria === t.categoria))), e.querySelector(".tab-favoritos").setAttribute("aria-current", String(t.soloFavoritos)), e.querySelector(".btn-bf").setAttribute("aria-pressed", String(t.campanaActiva)), e.querySelector(".banner-bf").hidden = !t.campanaActiva, e.querySelector(".tab-ofertas").hidden = !t.campanaActiva, e.querySelector(".tab-ofertas").setAttribute("aria-pressed", String(t.soloOfertas));
 		let n = e.querySelector(".btn-ver-ofertas");
-		n.setAttribute("aria-pressed", String(t.soloOfertas)), n.textContent = t.soloOfertas ? "Ver todo el catálogo" : "Ver ofertas", e.querySelectorAll(".selector-moneda button").forEach((e) => e.setAttribute("aria-pressed", String(e.dataset.moneda === t.moneda)));
+		n.setAttribute("aria-pressed", String(t.soloOfertas)), n.textContent = t.soloOfertas ? this.texto("verTodo") : this.texto("verOfertas"), e.querySelectorAll(".selector-moneda button").forEach((e) => e.setAttribute("aria-pressed", String(e.dataset.moneda === t.moneda)));
 		let r = e.querySelector("input[name=\"precio\"]");
-		r.max = g[t.moneda], r.value = t.precioMax, e.querySelector(".valor-precio").textContent = this.formatearPrecio(t.precioMax), e.querySelectorAll(".tallas button").forEach((e) => e.setAttribute("aria-pressed", String(t.tallas.includes(e.dataset.talla)))), e.querySelector("select[name=\"orden\"]").value = t.orden;
+		r.max = w[t.moneda], r.value = t.precioMax, e.querySelector(".valor-precio").textContent = this.formatearPrecio(t.precioMax), e.querySelectorAll(".tallas button").forEach((e) => e.setAttribute("aria-pressed", String(t.tallas.includes(e.dataset.talla)))), e.querySelector("select[name=\"orden\"]").value = t.orden;
 	}
 };
-customElements.get("ucjc-descubrimiento") || customElements.define("ucjc-descubrimiento", T);
-var E = {
+customElements.get("ucjc-descubrimiento") || customElements.define("ucjc-descubrimiento", P);
+var F = {
 	nombre: "descubrimiento",
-	version: "0.1.7"
+	version: "0.2.0"
 };
-export { s as EVENTO_ANADIR_AL_CARRITO, l as EVENTO_CAMPANA_CAMBIADA, u as EVENTO_MONEDA_CAMBIADA, c as EVENTO_SESION_CAMBIADA, E as default };
+export { s as EVENTO_ANADIR_AL_CARRITO, l as EVENTO_CAMPANA_CAMBIADA, h as EVENTO_CARRITO_CAMBIADO, _ as EVENTO_CHECKOUT_INICIADO, v as EVENTO_LISTA_PEDIDOS_CAMBIADA, u as EVENTO_MONEDA_CAMBIADA, g as EVENTO_PREFERENCIAS_CAMBIADAS, m as EVENTO_SELECCION_CAMBIADA, c as EVENTO_SESION_CAMBIADA, F as default };
