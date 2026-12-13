@@ -74,13 +74,19 @@ describe('cinco contratos nuevos: Descubrimiento B', () => {
     expect(pieza.shadowRoot.querySelector('.barra-busqueda input').placeholder).toBe('Buscar productos...');
   });
 
-  it('checkout-iniciado: muestra el aviso y deshabilita añadir mientras dura el pago', () => {
+  it('checkout-iniciado: muestra el aviso sin bloquear, y se quita cuando cambia el carrito', () => {
     enviar(EVENTO_CHECKOUT_INICIADO, { totalLineas: 2, totalImporte: 39.98, moneda: 'EUR', momento });
-    expect(pieza.shadowRoot.querySelector('.panel-checkout').hidden).toBe(false);
-    expect(pieza.shadowRoot.querySelector('.tarjeta [data-accion="anadir"]').disabled).toBe(true);
-    enviar(EVENTO_CARRITO_CAMBIADO, { lineas: [], totalLineas: 0, momento });
-    expect(pieza.shadowRoot.querySelector('.panel-checkout').hidden).toBe(true);
+    const panel = pieza.shadowRoot.querySelector('.panel-checkout');
+    expect(panel.hidden).toBe(false);
+    expect(panel.textContent).toContain('pedido');
+    // «Volver al carrito» en Compra no emite nada: bloquear dejaría el catálogo inservible
     expect(pieza.shadowRoot.querySelector('.tarjeta [data-accion="anadir"]').disabled).toBe(false);
+    const p = PRODUCTOS[0];
+    enviar(EVENTO_CARRITO_CAMBIADO, {
+      lineas: [{ productoId: p.id, nombre: p.nombre, precio: p.precioEUR, cantidad: 3 }],
+      totalLineas: 3, momento
+    });
+    expect(panel.hidden).toBe(true);
   });
 
   it('lista-pedidos-cambiada no interrumpe checkout solo por refrescar pedidos', () => {
@@ -136,18 +142,50 @@ describe('integración con el shell y regresiones', () => {
     delete window.ucjcCampus;
   });
 
-  it('checkout: no emite anadir-al-carrito y se desbloquea al vaciarse el carrito', () => {
+  it('checkout: se puede seguir añadiendo al carrito', () => {
     const recibidos = [];
     const manejador = (e) => recibidos.push(e.detail);
     window.addEventListener('ucjc:descubrimiento:anadir-al-carrito@1', manejador);
     enviar(EVENTO_CHECKOUT_INICIADO, { totalLineas: 1, totalImporte: 20, moneda: 'EUR', momento });
-    const sinTalla = PRODUCTOS.find((p) => p.tallas.length === 0);
-    // La UI deshabilita el botón y la lógica impide añadir incluso por llamada directa.
-    pieza.anadirAlCarrito(sinTalla);
-    expect(recibidos).toHaveLength(0);
-    enviar(EVENTO_CARRITO_CAMBIADO, { lineas: [], totalLineas: 0, momento });
-    pieza.anadirAlCarrito(sinTalla);
+    pieza.anadirAlCarrito(PRODUCTOS.find((p) => p.tallas.length === 0));
     expect(recibidos).toHaveLength(1);
     window.removeEventListener('ucjc:descubrimiento:anadir-al-carrito@1', manejador);
+  });
+});
+
+describe('foco del teclado', () => {
+  // Compra contesta a cada añadido con carrito-cambiado, en el mismo instante
+  const comoCompra = (e) => enviar(EVENTO_CARRITO_CAMBIADO, {
+    lineas: [{ ...e.detail }], totalLineas: 1, momento
+  });
+  beforeEach(() => window.addEventListener('ucjc:descubrimiento:anadir-al-carrito@1', comoCompra));
+  afterEach(() => window.removeEventListener('ucjc:descubrimiento:anadir-al-carrito@1', comoCompra));
+  const activar = (selector) => {
+    const boton = pieza.shadowRoot.querySelector(selector);
+    boton.focus();
+    boton.click();
+  };
+  const enfocado = () => pieza.shadowRoot.activeElement;
+  const sinTalla = PRODUCTOS.find((p) => p.tallas.length === 0);
+  const anadirDe = (id) => `.tarjeta[data-producto="${id}"] [data-accion="anadir"]`;
+
+  it('se queda en «Añadir» aunque el catálogo se repinte', () => {
+    activar(anadirDe(sinTalla.id));
+    expect(enfocado()).toBe(pieza.shadowRoot.querySelector(anadirDe(sinTalla.id)));
+  });
+
+  it('al añadir desde la ficha vuelve al botón «Ver» que la abrió', () => {
+    const ver = `.tarjeta[data-producto="${sinTalla.id}"] [data-accion="ver"]`;
+    activar(ver);
+    activar('.modal-contenido [data-accion="anadir"]');
+    expect(enfocado()).toBe(pieza.shadowRoot.querySelector(ver));
+  });
+
+  it('un cambio de carrito no le quita el foco a quien está fuera', () => {
+    const fuera = document.createElement('button');
+    document.body.appendChild(fuera);
+    fuera.focus();
+    enviar(EVENTO_CARRITO_CAMBIADO, { lineas: [], totalLineas: 0, momento });
+    expect(document.activeElement).toBe(fuera);
   });
 });

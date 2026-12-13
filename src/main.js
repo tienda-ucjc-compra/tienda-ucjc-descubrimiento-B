@@ -53,14 +53,14 @@ const TEXTOS = {
     sinFavoritos: 'Todavía no tienes productos favoritos.',
     favoritosFiltrados: 'No hay favoritos con estos filtros.',
     verCatalogo: 'Ver catálogo', detalles: 'Ver detalles de',
-    enCarrito: 'En el carrito', pagoEnCurso: 'Pago en curso: no añadas más productos al carrito.',
+    enCarrito: 'En el carrito', pagoEnCurso: 'Tienes un pedido en revisión en Compra: comprueba el total antes de confirmarlo.',
     yaPedidos: 'Vuelve a comprar', ultimoPedido: 'Último pedido:',
     explorarCatalogo: 'Explorar catálogo', antes: 'Antes', ahora: 'Ahora',
     verFavoritos: 'Añadir a favoritos', quitarFavoritos: 'Quitar de favoritos',
     inicioSesionFavoritos: 'Inicio de sesión necesario para añadir a favoritos',
     favoritosVacio: 'Inicio de sesión necesario para ver tus favoritos',
     unidades: 'productos', avisoAnadido: 'Producto añadido:',
-    campanaTexto: 'en artículos seleccionados', hasta: 'hasta', pagoAviso: 'Hay un pago en curso.',
+    campanaTexto: 'en artículos seleccionados', hasta: 'hasta',
     mensajeVuelve: 'Consulta el catálogo para encontrar productos que quieras volver a comprar.',
     busquedaChip: 'Búsqueda', ofertasChip: 'Solo ofertas', hastaChip: 'Hasta',
     quitarFiltro: 'Quitar filtro', tamanio: 'Talla', seleccionarTalla: 'Selecciona una talla',
@@ -80,14 +80,14 @@ const TEXTOS = {
     sinFavoritos: 'You have no favorite products yet.',
     favoritosFiltrados: 'No favorites match these filters.',
     verCatalogo: 'View catalog', detalles: 'View details of',
-    enCarrito: 'In cart', pagoEnCurso: 'Checkout in progress: do not add more products.',
+    enCarrito: 'In cart', pagoEnCurso: 'You have an order under review in your cart: check the total before placing it.',
     yaPedidos: 'Shop again', ultimoPedido: 'Last order:',
     explorarCatalogo: 'Explore catalog', antes: 'Before', ahora: 'Now',
     verFavoritos: 'Add to favorites', quitarFavoritos: 'Remove from favorites',
     inicioSesionFavoritos: 'Sign in to add products to favorites',
     favoritosVacio: 'Sign in to see your favorites',
     unidades: 'products', avisoAnadido: 'Product added:',
-    campanaTexto: 'on selected products', hasta: 'up to', pagoAviso: 'Checkout is in progress.',
+    campanaTexto: 'on selected products', hasta: 'up to',
     mensajeVuelve: 'Browse the catalog to find products you would like to buy again.',
     busquedaChip: 'Search', ofertasChip: 'Deals only', hastaChip: 'Up to',
     quitarFiltro: 'Remove filter', tamanio: 'Size', seleccionarTalla: 'Select a size',
@@ -217,7 +217,6 @@ const ESTILOS_CONTRATOS_DICIEMBRE = `
   :host([data-densidad="compacta"]) .tarjeta .info { padding: .45rem; gap: .2rem; }
   :host([data-densidad="compacta"]) .tarjeta .imagen { aspect-ratio: 1.25; }
   :host([data-densidad="compacta"]) .cuerpo { gap: .7rem; }
-  .tarjeta button:disabled, .acciones-modal button:disabled { opacity: .5; cursor: not-allowed; }
 `;
 
 class UcjcDescubrimiento extends HTMLElement {
@@ -458,9 +457,8 @@ class UcjcDescubrimiento extends HTMLElement {
         }
       }
       this.estado.cantidadCarrito = cantidades;
-      if (Number(dato.totalLineas) === 0 || !Object.keys(cantidades).length) {
-        this.estado.checkoutEnCurso = false;
-      }
+      // cualquier cambio en el carrito da por cerrada la revisión que se anunció
+      this.estado.checkoutEnCurso = false;
       console.info('[evento ucjc]', EVENTO_CARRITO_CAMBIADO, dato);
       this.actualizarCheckout();
       this.pintarProductos();
@@ -507,9 +505,8 @@ class UcjcDescubrimiento extends HTMLElement {
           ultimoPedidoId: dato.ultimoPedidoId == null ? null : String(dato.ultimoPedidoId)
         };
       }
-      // El contrato también se emite al cargar o refrescar «Mis pedidos».
-      // Eso NO significa que el checkout haya terminado: se desbloquea cuando
-      // Compra anuncia el carrito vacío, o cuando se cierra la sesión.
+      // El contrato también se emite al cargar o refrescar «Mis pedidos», así que
+      // no sirve para saber si el checkout ha terminado.
       this.actualizarPanelPedidos();
       this.actualizarCheckout();
       this.pintarProductos();
@@ -678,7 +675,7 @@ class UcjcDescubrimiento extends HTMLElement {
           }
           <p class="error-talla" role="alert" hidden></p>
           <div class="acciones-modal">
-            <button type="button" class="btn-anadir-modal" data-accion="anadir" data-id="${escapar(prod.id)}" aria-label="${this.texto('anadirCarrito')} ${escapar(this.nombreProducto(prod))}" ${this.estado.checkoutEnCurso ? 'disabled' : ''}>${this.texto('anadirCarrito')}</button>
+            <button type="button" class="btn-anadir-modal" data-accion="anadir" data-id="${escapar(prod.id)}" aria-label="${this.texto('anadirCarrito')} ${escapar(this.nombreProducto(prod))}">${this.texto('anadirCarrito')}</button>
             ${this.botonFavorito(prod, true)}
             <button type="button" class="btn-cerrar-modal" data-accion="cerrar">${this.texto('cerrar')}</button>
           </div>
@@ -708,7 +705,13 @@ class UcjcDescubrimiento extends HTMLElement {
     this.actualizarModal();
     this.emitirSeleccion(null);
     // Devuelve el foco al botón que abrió la ficha, si sigue en pantalla
-    if (this.elementoPrevio && this.elementoPrevio.isConnected) this.elementoPrevio.focus();
+    let destino = this.elementoPrevio;
+    if (destino && !destino.isConnected) {
+      // el catálogo se ha repintado mientras la ficha estaba abierta
+      const selector = this.selectorBoton(destino);
+      destino = selector ? this.shadowRoot.querySelector(`.rejilla ${selector}`) : null;
+    }
+    destino?.focus();
     this.elementoPrevio = null;
   }
 
@@ -878,10 +881,6 @@ class UcjcDescubrimiento extends HTMLElement {
     }
     if (boton.dataset.accion === 'talla') this.elegirTalla(producto, boton.dataset.talla);
     if (boton.dataset.accion === 'anadir') {
-      if (this.estado.checkoutEnCurso) {
-        this.mostrarAviso(this.texto('pagoAviso'), 'error');
-        return;
-      }
       if (this.necesitaTalla(producto)) {
         this.mostrarErrorTalla(ambito);
         return;
@@ -994,7 +993,11 @@ class UcjcDescubrimiento extends HTMLElement {
     this.pintarChips();
     this.pintarNotaTalla();
 
-    raiz.querySelector('.rejilla').innerHTML = lista.length
+    const rejilla = raiz.querySelector('.rejilla');
+    const foco = raiz.activeElement;
+    const botonConFoco = foco && rejilla.contains(foco) ? this.selectorBoton(foco) : null;
+
+    rejilla.innerHTML = lista.length
       ? lista.map((p) => `
           <article class="tarjeta" data-producto="${escapar(p.id)}">
             <div class="imagen">${imagenProducto(p, escapar)}${this.insigniaOferta(p)}${this.botonFavorito(p)}</div>
@@ -1016,7 +1019,7 @@ class UcjcDescubrimiento extends HTMLElement {
               <p class="error-talla" role="alert" hidden></p>
               <div class="acciones">
                 <button class="btn-ver" data-accion="ver" data-id="${p.id}" aria-label="${this.texto('detalles')} ${escapar(this.nombreProducto(p))}">${this.texto('ver')}</button>
-                <button class="btn-anadir" data-accion="anadir" data-id="${p.id}" aria-label="${this.texto('anadirCarrito')} ${escapar(this.nombreProducto(p))}" ${this.estado.checkoutEnCurso ? 'disabled' : ''}>${this.texto('anadir')}</button>
+                <button class="btn-anadir" data-accion="anadir" data-id="${p.id}" aria-label="${this.texto('anadirCarrito')} ${escapar(this.nombreProducto(p))}">${this.texto('anadir')}</button>
               </div>
             </div>
           </article>
@@ -1033,6 +1036,15 @@ class UcjcDescubrimiento extends HTMLElement {
               : `<button type="button" class="btn-limpiar-vacio" data-accion="limpiar">${this.texto('limpiarFiltros')}</button>`}
           </div>
         `;
+
+    if (botonConFoco) rejilla.querySelector(botonConFoco)?.focus();
+  }
+
+  // Cómo volver a encontrar un botón del catálogo después de repintarlo
+  selectorBoton(boton) {
+    const { accion, id, talla } = boton.dataset;
+    if (!accion) return null;
+    return `[data-accion="${accion}"]${id ? `[data-id="${id}"]` : ''}${talla ? `[data-talla="${talla}"]` : ''}`;
   }
 
   // Filtros activos como etiquetas que se quitan con un clic
@@ -1125,10 +1137,6 @@ class UcjcDescubrimiento extends HTMLElement {
   // Contrato ucjc:descubrimiento:anadir-al-carrito@1 (emisor: Descubrimiento, consumidor: Compra).
   // Solo los 4 campos firmados: no añadir ni renombrar campos sin pasar por el repo de contratos.
   anadirAlCarrito(producto) {
-    if (this.estado.checkoutEnCurso) {
-      this.mostrarAviso(this.texto('pagoAviso'), 'error');
-      return;
-    }
     emitir(EVENTO_ANADIR_AL_CARRITO, {
       productoId: producto.id,
       nombre: producto.nombre,

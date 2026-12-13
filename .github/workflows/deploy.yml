@@ -63,7 +63,7 @@ jobs:
           node-version: 22
           cache: npm
 
-      - name: Calcular siguiente version minor
+      - name: Calcular siguiente version patch
         id: version
         run: |
           git fetch --tags
@@ -75,7 +75,8 @@ jobs:
             VERSION=${LATEST_TAG#v}
             MAJOR=$(echo "$VERSION" | cut -d. -f1)
             MINOR=$(echo "$VERSION" | cut -d. -f2)
-            NEXT_TAG="v${MAJOR}.$((MINOR + 1)).0"
+            PATCH=$(echo "$VERSION" | cut -d. -f3)
+            NEXT_TAG="v${MAJOR}.${MINOR}.$((PATCH + 1))"
           fi
 
           echo "next_tag=$NEXT_TAG" >> "$GITHUB_OUTPUT"

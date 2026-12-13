@@ -8,6 +8,7 @@ Repositorio del micro-frontend de **Descubrimiento** para el proyecto conjunto *
 
 - **Pieza:** Descubrimiento (Catálogo, búsqueda y ficha de producto).
 - **Custom Element:** `<ucjc-descubrimiento>`
+- **Versión:** `v0.2.1` (contratos `v0.2.16`)
 - **Responsable:** Daniel Molina Vitón
 - **Integrantes:**
   - Daniel Molina Vitón (Responsable)
@@ -81,7 +82,7 @@ Para fijar una versión concreta en el proyecto contenedor (recomendado para evi
 
 ```html
 <ucjc-descubrimiento></ucjc-descubrimiento>
-<script type="module" src="https://tienda-ucjc-compra.github.io/tienda-ucjc-descubrimiento-B/v0.1.2/remote.js"></script>
+<script type="module" src="https://tienda-ucjc-compra.github.io/tienda-ucjc-descubrimiento-B/v0.2.1/remote.js"></script>
 ```
 
 ## 7. Eventos emitidos
@@ -197,8 +198,8 @@ El despliegue se realiza automáticamente mediante GitHub Actions sobre la rama 
 
 ### Flujo de versiones
 
-1. **Incremento automático (Minor, entrega 14/12):** El workflow modificado en esta propuesta incrementa el segundo número y reinicia el patch a cero (`v0.1.7` → `v0.2.0`). Crea el tag y publica tanto la subcarpeta versionada como la raíz sin borrar versiones anteriores.
-2. **Importante:** Con esta configuración, los siguientes `push` también aumentarán el segundo número. Después de la entrega se puede recuperar el versionado patch habitual mediante otro cambio revisado del workflow.
+1. **Incremento automático (PATCH):** cada `push` a `main` sube el tercer número (`v0.2.0` → `v0.2.1`). Crea el tag y publica la subcarpeta versionada y la raíz sin borrar las versiones anteriores.
+2. **Subir el MINOR:** hay que crear el tag a mano o cambiar el workflow en un cambio revisado.
 
 ---
 
@@ -212,7 +213,7 @@ contratos anteriores y estilo compartido del campus, y añade los cinco contrato
 | Emite | `ucjc:descubrimiento:seleccion-cambiada@1` | Abre ficha: `productoId`, `nombre`, `precio` en EUR y `momento`. Cierra ficha: los tres primeros a `null`. |
 | Escucha | `ucjc:compra:carrito-cambiado@1` | Etiqueta `En el carrito (N)` por producto, recalculada con `lineas`. |
 | Escucha | `ucjc:identidad:preferencias-cambiadas@1` | Admite código de idioma BCP 47 y densidad (`comoda`/`compacta`); traduce la interfaz a es/en y usa español de reserva para otras lenguas. |
-| Escucha | `ucjc:compra:checkout-iniciado@1` | Avisa que hay pago en curso y bloquea nuevas incorporaciones hasta recibir el carrito vacío de Compra o cerrar sesión. |
+| Escucha | `ucjc:compra:checkout-iniciado@1` | Avisa de que hay un pedido en revisión, sin bloquear el catálogo; el aviso se quita cuando cambia el carrito o se cierra la sesión. |
 | Escucha | `ucjc:datos:lista-pedidos-cambiada@1` | Muestra `Vuelve a comprar` con el último ID de pedido cuando corresponde al usuario activo. |
 
 Se muestra `console.info('[evento ucjc]', ...)` para los eventos nuevos que emite y escucha.
@@ -236,13 +237,10 @@ Los tests anteriores de `src/main.test.js` siguen formando parte de la suite.
 
 ### Publicación
 
-**No sobrescribir versiones anteriores.** El workflow de `main` crea una nueva versión en
-`gh-pages/vX.Y.Z/`; para esta entrega se aumenta el número menor (`v0.2.0` después de `v0.1.7`,
-si no hay otra release posterior). La versión exacta depende de los tags existentes en GitHub.
-Se debe verificar la URL real de `vX.Y.Z/remote.js` antes de comunicarla al profesor.
+**No sobrescribir versiones anteriores.** El workflow de `main` crea cada versión nueva en
+`gh-pages/vX.Y.Z/`.
 
-### Pendientes de verificación
+### Lo que falta
 
-- Los `detail` se han cotejado con el ZIP de `tienda-ucjc-contratos` recibido el 13/12/2026; queda verificar que ese ZIP sigue coincidiendo con el `main` remoto antes de publicar.
-- Ejecutar los tests en CI y comprobar la versión publicada en el shell.
-- Confirmar que la etiqueta «Vuelve a comprar» coincide con el diseño esperado del resto de piezas.
+- Las etiquetas internas para lector de pantalla (filtros, orden, precio máximo) siguen en español en la versión en inglés.
+- Solo hay textos en `es` y `en`; cualquier otro idioma se ve en español.
