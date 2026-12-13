@@ -1,246 +1,82 @@
-# Tienda UCJC - Descubrimiento
+# Tienda UCJC - Descubrimiento B
 
-Repositorio del micro-frontend de **Descubrimiento** para el proyecto conjunto *Tienda UCJC*.
+Catálogo de la Tienda UCJC (variante B de Descubrimiento), hecho como Web Component:
+`<ucjc-descubrimiento>`.
 
----
+## Equipo
 
-## 1. Información del Equipo
+- Adrián Pingarrón (responsable)
+- Jaime Quezada
+- Rodrigo Caminero
+- Juan Paez
+- Alessa Comparini
 
-- **Pieza:** Descubrimiento (Catálogo, búsqueda y ficha de producto).
-- **Custom Element:** `<ucjc-descubrimiento>`
-- **Versión:** `v0.2.1` (contratos `v0.2.16`)
-- **Responsable:** Daniel Molina Vitón
-- **Integrantes:**
-  - Daniel Molina Vitón (Responsable)
-  - Mario González Baranda
-  - Juan Cruz Romero
-  - Jaime Moraleda Loran
-  - Jaime Nicolás Mas
+## Versión
 
----
+`v0.2.1`, con los contratos `v0.2.16`.
 
-## 2. Descripción
+https://tienda-ucjc-compra.github.io/tienda-ucjc-descubrimiento-B/v0.2.1/remote.js
 
-Microfrontend de Descubrimiento de la Tienda UCJC.
+## Qué hace
 
-Permite consultar un catálogo de ocho productos con datos fijos,
-buscar por nombre, filtrar por categoría, precio y talla,
-ordenar los resultados y consultar la ficha de cada producto.
+- Muestra ocho productos con búsqueda, filtros por categoría, precio y talla, y ordenación.
+- Ficha de producto.
+- Precios en euros o dólares.
+- Campaña Black Friday con precios rebajados.
+- Favoritos (hace falta iniciar sesión).
+- Textos en español e inglés y vista compacta.
 
-Al pulsar Añadir, emite un evento para que el microfrontend
-de Compra gestione la incorporación al carrito.
+## Eventos que emite
 
-## 3. Tecnologías
+| Evento | Cuándo | Datos |
+| --- | --- | --- |
+| `ucjc:descubrimiento:anadir-al-carrito@1` | Al pulsar «Añadir» | `productoId`, `nombre`, `precio` (en euros), `cantidad` |
+| `ucjc:descubrimiento:campana-cambiada@1` | Al cargar y al activar o quitar Black Friday | `activa`, `codigo`, `etiqueta`, `momento` |
+| `ucjc:descubrimiento:moneda-cambiada@1` | Al cargar y al cambiar de moneda | `moneda`, `momento` |
+| `ucjc:descubrimiento:seleccion-cambiada@1` | Al abrir o cerrar la ficha | `productoId`, `nombre`, `precio` (en euros), `momento` |
 
-- HTML, CSS y JavaScript.
-- Web Components: Custom Elements y Shadow DOM.
-- Vite.
-- GitHub Actions y GitHub Pages para la publicación.
+## Eventos que escucha
 
-## 4. Ejecución local
+| Evento | Qué se ve |
+| --- | --- |
+| `ucjc:identidad:sesion-cambiada@1` | Quién tiene la sesión y sus favoritos |
+| `ucjc:identidad:preferencias-cambiadas@1` | Idioma y densidad |
+| `ucjc:compra:carrito-cambiado@1` | «En el carrito (N)» en cada producto |
+| `ucjc:compra:checkout-iniciado@1` | Aviso de que hay un pedido en revisión |
+| `ucjc:datos:lista-pedidos-cambiada@1` | «Vuelve a comprar» con el último pedido |
 
-Desde la carpeta del proyecto:
+## Estilo
+
+Usa las variables `--ucjc-*` y `window.ucjcCampus` del shell, con valores de reserva
+para poder abrirlo fuera de la tienda.
+
+## Cómo ejecutarlo
 
 ```bash
 npm ci
 npm run dev
 ```
 
-Abrir la dirección que indique Vite en la terminal.
-
-## 5. Compilación y comprobación
+Tests y compilación:
 
 ```bash
 npm test
 npm run build
-npm run preview
 ```
 
-`npm test` ejecuta los tests con Vitest (en un DOM simulado con jsdom). Hay al
-menos un test que comprueba el `detail` de cada evento que emite la pieza, como
-pide el contrato `ucjc-presentacion-campus@1`.
+## Publicación
 
-La compilación genera la carpeta `dist`.
-El módulo de integración es `dist/remote.js`: un módulo ES que registra
-`ucjc-descubrimiento` y exporta por defecto `{ nombre, version }`, como pide el
-contrato de carga del shell. La versión la pone el workflow de despliegue
-(`VITE_APP_VERSION`); en local es `dev`.
+Cada `push` a `main` pasa los tests y publica en GitHub Pages una versión nueva
+(sube el tercer número). Las versiones anteriores no se modifican.
 
-La página de demostración de `public/index.html` se copia a `dist`
-durante la compilación y permite comprobar el catálogo publicado.
+## Lo que falta
 
-## 6. Integración
+- Algunas etiquetas para lector de pantalla siguen en español en la versión en inglés.
+- Solo hay textos en español e inglés.
 
-Cargar el módulo e incluir el Custom Element apuntando a la última versión o a una versión fijada:
+## Archivos
 
-```html
-<ucjc-descubrimiento></ucjc-descubrimiento>
-<script type="module" src="https://tienda-ucjc-compra.github.io/tienda-ucjc-descubrimiento-B/remote.js"></script>
-```
-
-Para fijar una versión concreta en el proyecto contenedor (recomendado para evitar cambios inesperados):
-
-```html
-<ucjc-descubrimiento></ucjc-descubrimiento>
-<script type="module" src="https://tienda-ucjc-compra.github.io/tienda-ucjc-descubrimiento-B/v0.2.1/remote.js"></script>
-```
-
-## 7. Eventos emitidos
-
-Nombre completo:
-
-`ucjc:descubrimiento:anadir-al-carrito@1`
-
-Se emite en `window` cuando se pulsa Añadir.
-
-Ejemplo de `detail`:
-
-```json
-{
-  "productoId": "prod-101",
-  "nombre": "Camiseta Técnica UCJC",
-  "precio": 19.99,
-  "cantidad": 1
-}
-```
-
-Los campos del evento son `productoId`, `nombre`, `precio`
-y `cantidad`.
-
-El `precio` viaja siempre en euros, como fija el contrato, aunque en pantalla se
-esté viendo en dólares. Durante Black Friday es el precio ya rebajado.
-
-El componente emite la solicitud; la gestión del carrito
-corresponde al microfrontend de Compra.
-
-### Campaña Black Friday
-
-Nombre completo:
-
-`ucjc:descubrimiento:campana-cambiada@1`
-
-Se emite en `window` cuando se enciende o apaga el botón "Black Friday UCJC"
-y también al cargar la pieza, con el estado actual.
-
-```json
-{
-  "activa": true,
-  "codigo": "black-friday-2026",
-  "etiqueta": "Black Friday UCJC",
-  "momento": "2026-11-27T09:00:00.000Z"
-}
-```
-
-Los consumidores son Compra y Datos.
-
-### Moneda del catálogo
-
-Nombre completo:
-
-`ucjc:descubrimiento:moneda-cambiada@1`
-
-Se emite en `window` al cargar la pieza, con la moneda actual, y cada vez que
-cambia la moneda del catálogo: al pulsar EUR / USD o al limpiar los filtros si
-la moneda vuelve a EUR.
-
-```json
-{
-  "moneda": "USD",
-  "momento": "2026-11-25T10:15:00.000Z"
-}
-```
-
-Los consumidores son Compra y, si lo necesita, Datos. No cambia el precio de
-`anadir-al-carrito@1`, que sigue yendo en euros.
-
-### Evento escuchado
-
-`ucjc:identidad:sesion-cambiada@1` (emisor: Identidad). Solo se usa para mostrar
-si hay sesión iniciada; no se usan roles.
-
-### Presentación campus (`ucjc-presentacion-campus@1`)
-
-- **Estilos:** colores, tipografías (`--ucjc-font-sans` y `--ucjc-font-display`),
-  radios y espaciados principales salen de las variables `--ucjc-*` del shell,
-  siempre con valor de reserva (`var(--ucjc-brand, #0b3d4a)`). Los colores escritos
-  a mano solo aparecen como reserva. No hay `!important`, ni `@font-face`, ni
-  estilos fuera del componente.
-- **Eventos:** al arrancar se comprueba `window.ucjcCampus?.version === '1'`. Si
-  está, se emite con `ucjcCampus.emitir` y se escucha con `ucjcCampus.escuchar`; si
-  no (por ejemplo en la demo del repo), se usa `window.dispatchEvent`.
-- **Listeners:** el de `sesion-cambiada@1` se quita en `disconnectedCallback`.
-
-### Filtros desde la URL
-
-La pieza no modifica la URL de la página. Solo la lee al cargar, para abrir el
-catálogo ya filtrado: `?desc_q=`, `desc_cat=`, `desc_pmax=`, `desc_tallas=`,
-`desc_orden=`, `desc_moneda=`, `desc_bf=1` y `desc_ofertas=1`.
-
-## 8. Estructura
-
-- `src/main.js`: componente, interfaz y eventos.
-- `src/main.test.js`: tests de los eventos emitidos (Vitest).
-- `src/productos.js`: productos, categorías, tallas y descuentos de Black Friday.
-- `src/iconos.js`: iconos de categoría que sirven de imagen del producto.
-- `src/estilos.js`: estilos del componente.
-- `index.html`: página de desarrollo.
-- `public/index.html`: página de demostración para publicar.
-- `vite.config.js`: configuración de compilación de `remote.js`.
-- `.github/workflows/deploy.yml`: despliegue y versionado automático en GitHub Pages.
-- `TIEMPO.md`: registro de dedicación del equipo.
-
-## 9. Publicación y Versionado
-
-El despliegue se realiza automáticamente mediante GitHub Actions sobre la rama `gh-pages`, manteniendo el historial de versiones publicadas (`keep_files: true`):
-
-- **Web (demo):** https://tienda-ucjc-compra.github.io/tienda-ucjc-descubrimiento-B/
-- **Módulo versionado (por tag):** `https://tienda-ucjc-compra.github.io/tienda-ucjc-descubrimiento-B/v<VERSION>/remote.js`
-
-### Flujo de versiones
-
-1. **Incremento automático (PATCH):** cada `push` a `main` sube el tercer número (`v0.2.0` → `v0.2.1`). Crea el tag y publica la subcarpeta versionada y la raíz sin borrar las versiones anteriores.
-2. **Subir el MINOR:** hay que crear el tag a mano o cambiar el workflow en un cambio revisado.
-
----
-
-## Contratos nuevos del 9 de diciembre de 2026 (entrega 14/12)
-
-Esta variante de Descubrimiento mantiene Black Friday, moneda EUR/USD, Favoritos con inicio de sesión,
-contratos anteriores y estilo compartido del campus, y añade los cinco contratos nuevos:
-
-| Dirección | Evento completo | Comportamiento |
-|---|---|---|
-| Emite | `ucjc:descubrimiento:seleccion-cambiada@1` | Abre ficha: `productoId`, `nombre`, `precio` en EUR y `momento`. Cierra ficha: los tres primeros a `null`. |
-| Escucha | `ucjc:compra:carrito-cambiado@1` | Etiqueta `En el carrito (N)` por producto, recalculada con `lineas`. |
-| Escucha | `ucjc:identidad:preferencias-cambiadas@1` | Admite código de idioma BCP 47 y densidad (`comoda`/`compacta`); traduce la interfaz a es/en y usa español de reserva para otras lenguas. |
-| Escucha | `ucjc:compra:checkout-iniciado@1` | Avisa de que hay un pedido en revisión, sin bloquear el catálogo; el aviso se quita cuando cambia el carrito o se cierra la sesión. |
-| Escucha | `ucjc:datos:lista-pedidos-cambiada@1` | Muestra `Vuelve a comprar` con el último ID de pedido cuando corresponde al usuario activo. |
-
-Se muestra `console.info('[evento ucjc]', ...)` para los eventos nuevos que emite y escucha.
-Los listeners se registran a través de `ucjcCampus.escuchar` cuando está disponible y se liberan
-al desmontar la pieza. En funcionamiento aislado utilizan `window.addEventListener`.
-
-La ficha del contrato `lista-pedidos-cambiada@1` no transporta productos comprados; por eso
-`Vuelve a comprar` enlaza al catálogo, sin fingir que puede recuperar las líneas de un pedido.
-
-### Pruebas
-
-```bash
-npm ci
-npm test
-npm run build
-```
-
-`src/contratos-diciembre.test.js` incorpora pruebas del envío de selección y de la reacción a
-carrito, preferencias, checkout y lista de pedidos. También comprueba la limpieza de listeners.
-Los tests anteriores de `src/main.test.js` siguen formando parte de la suite.
-
-### Publicación
-
-**No sobrescribir versiones anteriores.** El workflow de `main` crea cada versión nueva en
-`gh-pages/vX.Y.Z/`.
-
-### Lo que falta
-
-- Las etiquetas internas para lector de pantalla (filtros, orden, precio máximo) siguen en español en la versión en inglés.
-- Solo hay textos en `es` y `en`; cualquier otro idioma se ve en español.
+- `src/main.js`: componente y eventos.
+- `src/productos.js`: catálogo y descuentos.
+- `src/estilos.js`: estilos.
+- `src/*.test.js`: tests.
