@@ -133,12 +133,23 @@ const normalizar = (texto) =>
 const ESCAPES = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' };
 const escapar = (texto) => String(texto).replace(/[&<>"']/g, (c) => ESCAPES[c]);
 
+// El shell aplica transform a la sección y eso descoloca lo que usa position: fixed.
+// Con popover el elemento se abre por encima de la página y se coloca respecto a la pantalla.
+function abrirEncima(elemento) {
+  if (!elemento.showPopover) return;
+  // Se cierra y se abre otra vez para que quede por encima de lo que ya estuviera abierto
+  elemento.hidePopover();
+  elemento.showPopover();
+}
+
 // Estilos del aviso de "producto añadido"
 const ESTILOS_AVISO = `
   .aviso {
+    display: block;
     position: fixed;
-    bottom: 1.5rem;
-    left: 50%;
+    inset: auto auto 1.5rem 50%;
+    margin: 0;
+    border: 0;
     transform: translate(-50%, 1rem);
     padding: .75rem 1.25rem;
     border-radius: var(--ucjc-radius, 6px);
@@ -664,7 +675,7 @@ class UcjcDescubrimiento extends HTMLElement {
 
       <div id="modal-container"></div>
 
-      <div class="aviso" role="status" aria-live="polite" aria-atomic="true"></div>
+      <div class="aviso" popover="manual" role="status" aria-live="polite" aria-atomic="true"></div>
     `;
 
     this.actualizarBarraSesion();
@@ -691,7 +702,7 @@ class UcjcDescubrimiento extends HTMLElement {
     }
 
     contenedorModal.innerHTML = `
-      <div class="modal-overlay" data-accion="cerrar">
+      <div class="modal-overlay" popover="manual" data-accion="cerrar">
         <div class="modal-contenido" role="dialog" aria-modal="true" aria-labelledby="modal-titulo" tabindex="-1" data-producto="${escapar(prod.id)}">
           <div class="imagen modal-imagen">${imagenProducto(prod, escapar)}${this.insigniaOferta(prod)}</div>
           <h3 id="modal-titulo">${escapar(this.nombreProducto(prod))}</h3>
@@ -720,7 +731,8 @@ class UcjcDescubrimiento extends HTMLElement {
       </div>
     `;
     // El foco pasa al diálogo para que el lector de pantalla lea el título y el teclado trabaje dentro
-    contenedorModal.querySelector('.modal-contenido').focus();
+    abrirEncima(contenedorModal.querySelector('.modal-overlay'));
+    contenedorModal.querySelector('.modal-contenido').focus({ preventScroll: true });
   }
 
   botonesTalla(producto) {
@@ -975,10 +987,11 @@ class UcjcDescubrimiento extends HTMLElement {
     // Vuelve todo al estado inicial, moneda incluida (EUR); solo se conservan la sesión, el catálogo y las tallas elegidas
     // (Black Friday no es un filtro: la campaña sigue encendida aunque se limpien los filtros)
     const { listaProductos, usuarioActivo, tallaElegida, campanaActiva, favoritos, soloFavoritos, moneda,
-      idioma, densidad, cantidadCarrito, checkoutEnCurso, resumenPedidos } = this.estado;
+      idioma, densidad, cantidadCarrito, monedaCarrito, carritoV1Recibido, carritoV2Recibido,
+      checkoutEnCurso, resumenPedidos } = this.estado;
     this.estado = { ...this.estadoInicial(), listaProductos, usuarioActivo, tallaElegida,
       campanaActiva, favoritos, soloFavoritos, idioma, densidad, cantidadCarrito,
-      checkoutEnCurso, resumenPedidos };
+      monedaCarrito, carritoV1Recibido, carritoV2Recibido, checkoutEnCurso, resumenPedidos };
     this.aplicarEstadoAControles();
     this.pintarProductos();
     // Si al limpiar la moneda vuelve a EUR, Compra tiene que enterarse
@@ -1204,6 +1217,7 @@ class UcjcDescubrimiento extends HTMLElement {
     const aviso = this.shadowRoot.querySelector('.aviso');
     aviso.textContent = texto;
     aviso.className = `aviso ${tipo} visible`;
+    abrirEncima(aviso);
     clearTimeout(this.temporizadorAviso);
     this.temporizadorAviso = setTimeout(() => aviso.classList.remove('visible'), DURACION_AVISO);
   }

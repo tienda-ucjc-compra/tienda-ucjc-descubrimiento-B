@@ -376,8 +376,13 @@ export const ESTILOS = `
     position: fixed;
     top: 0;
     left: 0;
-    width: 100vw;
-    height: 100vh;
+    width: 100%;
+    height: 100%;
+    max-width: none;
+    max-height: none;
+    margin: 0;
+    padding: 0;
+    border: 0;
     background: color-mix(in srgb, var(--ucjc-ink, #1a242c) 50%, transparent); /* Fondo sombreado en segundo plano */
     display: grid;
     place-items: center;

@@ -426,3 +426,76 @@ describe('ucjc-presentacion-campus@1 (reglas 6 y 7)', () => {
     ).toBe(antes);
   });
 });
+
+// El shell aplica transform a la sección y eso descoloca lo que usa position: fixed.
+// La ficha y el aviso se abren como popover para salir siempre en la pantalla.
+describe('ficha y aviso por encima de la página', () => {
+  let abiertos;
+
+  beforeEach(() => {
+    abiertos = [];
+    // jsdom no tiene popover: se apunta qué elemento se abre
+    HTMLElement.prototype.showPopover = function () {
+      abiertos.push(this.className);
+    };
+    HTMLElement.prototype.hidePopover = function () {};
+  });
+
+  afterEach(() => {
+    delete HTMLElement.prototype.showPopover;
+    delete HTMLElement.prototype.hidePopover;
+  });
+
+  it('abre la ficha como popover', () => {
+    montar();
+    enTarjeta('prod-108', '[data-accion="ver"]').click();
+
+    expect(boton('.modal-overlay').getAttribute('popover')).toBe('manual');
+    expect(abiertos).toEqual(['modal-overlay']);
+  });
+
+  it('abre el aviso como popover al añadir', () => {
+    montar();
+    enTarjeta('prod-108', '[data-accion="anadir"]').click();
+
+    expect(boton('.aviso').getAttribute('popover')).toBe('manual');
+    expect(abiertos).toEqual(['aviso anadido visible']);
+  });
+
+  it('sin popover en el navegador la ficha y el aviso siguen funcionando', () => {
+    delete HTMLElement.prototype.showPopover;
+    delete HTMLElement.prototype.hidePopover;
+    montar();
+    enTarjeta('prod-108', '[data-accion="ver"]').click();
+    boton('.modal-contenido [data-accion="anadir"]').click();
+
+    expect(de(EV_ANADIR)).toHaveLength(1);
+    expect(boton('.aviso').textContent).toContain('Llavero');
+  });
+});
+
+describe('limpiar filtros no olvida el carrito', () => {
+  const linea = { productoId: 'prod-108', nombre: 'Llavero metálico', precio: 5, cantidad: 1 };
+  const avisarCarrito = (nombre, extra = {}) =>
+    window.dispatchEvent(new CustomEvent(nombre, {
+      detail: { lineas: [linea], totalLineas: 1, momento: new Date().toISOString(), ...extra },
+    }));
+
+  it('mantiene la moneda del carrito', () => {
+    montar();
+    avisarCarrito(EV_CARRITO_V2, { moneda: 'EUR' });
+    boton('.limpiar').click();
+
+    expect(enTarjeta('prod-108', '.etiqueta-carrito').textContent).toContain('EUR');
+  });
+
+  it('sigue usando @1 si Compra solo conoce @1', () => {
+    montar();
+    avisarCarrito(EV_CARRITO_V1);
+    boton('.limpiar').click();
+    enTarjeta('prod-108', '[data-accion="anadir"]').click();
+
+    expect(de(EV_ANADIR_V1)).toHaveLength(1);
+    expect(de(EV_ANADIR)).toHaveLength(0);
+  });
+});
