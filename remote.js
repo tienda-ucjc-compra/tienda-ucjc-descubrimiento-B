@@ -129,16 +129,16 @@ function o(e, t) {
 	return e.imagen ? `<img src="${t(e.imagen)}" alt="${t(e.nombre)}" loading="lazy" />` : a[e.categoria] || a.material;
 }
 // src/main.js
-var s = "ucjc:descubrimiento:anadir-al-carrito@1", c = "ucjc:identidad:sesion-cambiada@1", l = "ucjc:descubrimiento:campana-cambiada@1", u = "ucjc:descubrimiento:moneda-cambiada@1", d = () => window.ucjcCampus?.version === "1" ? window.ucjcCampus : null;
-function f(e, t) {
-	let n = d();
+var s = "ucjc:descubrimiento:anadir-al-carrito@1", c = "ucjc:descubrimiento:anadir-al-carrito@2", l = "ucjc:identidad:sesion-cambiada@1", u = "ucjc:descubrimiento:campana-cambiada@1", d = "ucjc:descubrimiento:moneda-cambiada@1", f = () => window.ucjcCampus?.version === "1" ? window.ucjcCampus : null;
+function p(e, t) {
+	let n = f();
 	n ? n.emitir(e, t) : window.dispatchEvent(new CustomEvent(e, { detail: t }));
 }
-function p(e, t) {
-	let n = d();
+function m(e, t) {
+	let n = f();
 	return n ? n.escuchar(e, t) : (window.addEventListener(e, t), () => window.removeEventListener(e, t));
 }
-var m = "ucjc:descubrimiento:seleccion-cambiada@1", h = "ucjc:compra:carrito-cambiado@1", g = "ucjc:identidad:preferencias-cambiadas@1", _ = "ucjc:compra:checkout-iniciado@1", v = "ucjc:datos:lista-pedidos-cambiada@1", y = {
+var h = "ucjc:descubrimiento:seleccion-cambiada@1", g = "ucjc:compra:carrito-cambiado@1", _ = "ucjc:compra:carrito-cambiado@2", v = "ucjc:identidad:preferencias-cambiadas@1", y = "ucjc:compra:checkout-iniciado@1", b = "ucjc:datos:lista-pedidos-cambiada@1", x = "ucjc:datos:lista-pedidos-cambiada@2", S = {
 	es: {
 		buscar: "Buscar",
 		buscarProductos: "Buscar productos...",
@@ -257,12 +257,12 @@ var m = "ucjc:descubrimiento:seleccion-cambiada@1", h = "ucjc:compra:carrito-cam
 		favoritoAnadido: "Added to favorites",
 		favoritoQuitado: "Removed from favorites"
 	}
-}, b = {
+}, C = {
 	Ropa: "Clothing",
 	Deporte: "Sports",
 	Material: "Supplies",
 	Regalos: "Gifts"
-}, x = {
+}, w = {
 	"prod-101": ["UCJC Performance T-shirt", "Breathable quick-drying training T-shirt with the university crest."],
 	"prod-102": ["Hooded sweatshirt", "Soft cotton hoodie with kangaroo pocket."],
 	"prod-103": ["Windbreaker jacket", "Lightweight wind-resistant jacket with zip and foldable hood."],
@@ -271,26 +271,26 @@ var m = "ucjc:descubrimiento:seleccion-cambiada@1", h = "ucjc:compra:carrito-cam
 	"prod-106": ["A4 notebook", "Hardcover notebook with 120 squared pages."],
 	"prod-107": ["Graduation mug", "Ceramic commemorative mug, dishwasher safe."],
 	"prod-108": ["Metal keyring", "Metal keyring engraved with the university crest."]
-}, S = {
+}, T = {
 	codigo: "black-friday-2026",
 	etiqueta: "Black Friday UCJC"
-}, C = Math.max(0, ...n.map((e) => e.descuento || 0)), w = {
+}, E = Math.max(0, ...n.map((e) => e.descuento || 0)), D = {
 	EUR: 60,
 	USD: 70
-}, T = 250, E = 4500, D = [
+}, O = 250, k = 4500, A = [
 	"relevancia",
 	"precio-asc",
 	"precio-desc",
 	"nombre"
-], O = (e) => String(e).normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase().trim(), k = {
+], j = (e) => String(e).normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase().trim(), M = {
 	"&": "&amp;",
 	"<": "&lt;",
 	">": "&gt;",
 	"\"": "&quot;",
 	"'": "&#39;"
-}, A = (e) => String(e).replace(/[&<>"']/g, (e) => k[e]), j = "\n  .aviso {\n    position: fixed;\n    bottom: 1.5rem;\n    left: 50%;\n    transform: translate(-50%, 1rem);\n    padding: .75rem 1.25rem;\n    border-radius: var(--ucjc-radius, 6px);\n    color: var(--ucjc-panel, #fbfcfb);\n    font-weight: 600;\n    box-shadow: 0 6px 20px color-mix(in srgb, var(--ucjc-ink, #1a242c) 20%, transparent);\n    opacity: 0;\n    pointer-events: none;\n    transition: opacity .25s, transform .25s;\n    z-index: 2000;\n  }\n  .aviso.visible { opacity: 1; transform: translate(-50%, 0); }\n  @media (prefers-reduced-motion: reduce) {\n    .aviso { transition: none; }\n  }\n  .aviso.anadido { background: var(--ucjc-leaf, #2f6f4e); }\n", M = "\n  .tab-favoritos { color: var(--ucjc-warn, #8a3a3a); font-weight: 700; }\n  .navegacion .tab-favoritos[aria-current=\"true\"] { border-bottom-color: var(--ucjc-warn, #8a3a3a); color: var(--ucjc-warn, #8a3a3a); }\n\n  .btn-favorito {\n    position: absolute;\n    top: .5rem;\n    right: .5rem;\n    z-index: 1;\n    display: grid;\n    place-items: center;\n    width: 2.6rem;\n    height: 2.6rem;\n    border: 1px solid var(--ucjc-edge, #d9e1dd);\n    border-radius: 50%;\n    background: var(--ucjc-panel, #fbfcfb);\n    color: var(--ucjc-muted, #5a6a76);\n    box-shadow: 0 2px 6px color-mix(in srgb, var(--ucjc-ink, #1a242c) 15%, transparent);\n    font-size: 1.5rem;\n    cursor: pointer;\n  }\n  .btn-favorito[aria-pressed=\"true\"] {\n    background: color-mix(in srgb, var(--ucjc-warn, #8a3a3a) 12%, var(--ucjc-panel, #fbfcfb));\n    border-color: color-mix(in srgb, var(--ucjc-warn, #8a3a3a) 40%, var(--ucjc-panel, #fbfcfb));\n    color: var(--ucjc-warn, #8a3a3a);\n  }\n  .btn-favorito:hover { border-color: var(--ucjc-warn, #8a3a3a); }\n\n  .btn-favorito-modal {\n    border: 1px solid var(--ucjc-warn, #8a3a3a);\n    background: var(--ucjc-panel, #fbfcfb);\n    color: var(--ucjc-warn, #8a3a3a);\n  }\n  .btn-favorito-modal[aria-pressed=\"true\"] {\n    background: color-mix(in srgb, var(--ucjc-warn, #8a3a3a) 12%, var(--ucjc-panel, #fbfcfb));\n  }\n  .aviso.error { background: var(--ucjc-warn, #8a3a3a); }\n  .aviso.favorito { background: var(--ucjc-brand, #0b3d4a); }\n", N = "\n  .panel-checkout, .panel-pedidos { margin: .75rem 1rem; padding: .8rem 1rem;\n    border: 1px solid var(--ucjc-brand, #0b3d4a);\n    border-radius: var(--ucjc-radius, 8px);\n    color: var(--ucjc-ink, #1a242c);\n    background: var(--ucjc-panel, #fbfcfb); }\n  .panel-checkout[hidden], .panel-pedidos[hidden] { display: none; }\n  .panel-pedidos h3 { margin: 0 0 .3rem; font-size: 1rem; }\n  .panel-pedidos p { margin: .25rem 0 .5rem; }\n  .panel-pedidos button { padding: .4rem .8rem; cursor: pointer;\n    border: 1px solid var(--ucjc-brand, #0b3d4a);\n    border-radius: var(--ucjc-radius, 8px);\n    background: var(--ucjc-panel, white); color: var(--ucjc-brand, #0b3d4a); }\n  .etiqueta-carrito { display: inline-block; margin: .25rem 0;\n    padding: .2rem .55rem; border-radius: var(--ucjc-radius, 8px);\n    color: var(--ucjc-brand, #0b3d4a);\n    background: var(--ucjc-panel, #fbfcfb); font-size: .82rem; font-weight: 700; }\n  :host([data-densidad=\"compacta\"]) .rejilla { gap: .5rem; grid-template-columns: repeat(auto-fill, minmax(155px, 1fr)); }\n  :host([data-densidad=\"compacta\"]) .tarjeta .info { padding: .45rem; gap: .2rem; }\n  :host([data-densidad=\"compacta\"]) .tarjeta .imagen { aspect-ratio: 1.25; }\n  :host([data-densidad=\"compacta\"]) .cuerpo { gap: .7rem; }\n", P = class extends HTMLElement {
+}, N = (e) => String(e).replace(/[&<>"']/g, (e) => M[e]), P = "\n  .aviso {\n    position: fixed;\n    bottom: 1.5rem;\n    left: 50%;\n    transform: translate(-50%, 1rem);\n    padding: .75rem 1.25rem;\n    border-radius: var(--ucjc-radius, 6px);\n    color: var(--ucjc-panel, #fbfcfb);\n    font-weight: 600;\n    box-shadow: 0 6px 20px color-mix(in srgb, var(--ucjc-ink, #1a242c) 20%, transparent);\n    opacity: 0;\n    pointer-events: none;\n    transition: opacity .25s, transform .25s;\n    z-index: 2000;\n  }\n  .aviso.visible { opacity: 1; transform: translate(-50%, 0); }\n  @media (prefers-reduced-motion: reduce) {\n    .aviso { transition: none; }\n  }\n  .aviso.anadido { background: var(--ucjc-leaf, #2f6f4e); }\n", F = "\n  .tab-favoritos { color: var(--ucjc-warn, #8a3a3a); font-weight: 700; }\n  .navegacion .tab-favoritos[aria-current=\"true\"] { border-bottom-color: var(--ucjc-warn, #8a3a3a); color: var(--ucjc-warn, #8a3a3a); }\n\n  .btn-favorito {\n    position: absolute;\n    top: .5rem;\n    right: .5rem;\n    z-index: 1;\n    display: grid;\n    place-items: center;\n    width: 2.6rem;\n    height: 2.6rem;\n    border: 1px solid var(--ucjc-edge, #d9e1dd);\n    border-radius: 50%;\n    background: var(--ucjc-panel, #fbfcfb);\n    color: var(--ucjc-muted, #5a6a76);\n    box-shadow: 0 2px 6px color-mix(in srgb, var(--ucjc-ink, #1a242c) 15%, transparent);\n    font-size: 1.5rem;\n    cursor: pointer;\n  }\n  .btn-favorito[aria-pressed=\"true\"] {\n    background: color-mix(in srgb, var(--ucjc-warn, #8a3a3a) 12%, var(--ucjc-panel, #fbfcfb));\n    border-color: color-mix(in srgb, var(--ucjc-warn, #8a3a3a) 40%, var(--ucjc-panel, #fbfcfb));\n    color: var(--ucjc-warn, #8a3a3a);\n  }\n  .btn-favorito:hover { border-color: var(--ucjc-warn, #8a3a3a); }\n\n  .btn-favorito-modal {\n    border: 1px solid var(--ucjc-warn, #8a3a3a);\n    background: var(--ucjc-panel, #fbfcfb);\n    color: var(--ucjc-warn, #8a3a3a);\n  }\n  .btn-favorito-modal[aria-pressed=\"true\"] {\n    background: color-mix(in srgb, var(--ucjc-warn, #8a3a3a) 12%, var(--ucjc-panel, #fbfcfb));\n  }\n  .aviso.error { background: var(--ucjc-warn, #8a3a3a); }\n  .aviso.favorito { background: var(--ucjc-brand, #0b3d4a); }\n", I = "\n  .panel-checkout, .panel-pedidos { margin: .75rem 1rem; padding: .8rem 1rem;\n    border: 1px solid var(--ucjc-brand, #0b3d4a);\n    border-radius: var(--ucjc-radius, 8px);\n    color: var(--ucjc-ink, #1a242c);\n    background: var(--ucjc-panel, #fbfcfb); }\n  .panel-checkout[hidden], .panel-pedidos[hidden] { display: none; }\n  .panel-pedidos h3 { margin: 0 0 .3rem; font-size: 1rem; }\n  .panel-pedidos p { margin: .25rem 0 .5rem; }\n  .panel-pedidos button { padding: .4rem .8rem; cursor: pointer;\n    border: 1px solid var(--ucjc-brand, #0b3d4a);\n    border-radius: var(--ucjc-radius, 8px);\n    background: var(--ucjc-panel, white); color: var(--ucjc-brand, #0b3d4a); }\n  .etiqueta-carrito { display: inline-block; margin: .25rem 0;\n    padding: .2rem .55rem; border-radius: var(--ucjc-radius, 8px);\n    color: var(--ucjc-brand, #0b3d4a);\n    background: var(--ucjc-panel, #fbfcfb); font-size: .82rem; font-weight: 700; }\n  :host([data-densidad=\"compacta\"]) .rejilla { gap: .5rem; grid-template-columns: repeat(auto-fill, minmax(155px, 1fr)); }\n  :host([data-densidad=\"compacta\"]) .tarjeta .info { padding: .45rem; gap: .2rem; }\n  :host([data-densidad=\"compacta\"]) .tarjeta .imagen { aspect-ratio: 1.25; }\n  :host([data-densidad=\"compacta\"]) .cuerpo { gap: .7rem; }\n", L = class extends HTMLElement {
 	constructor() {
-		super(), this.attachShadow({ mode: "open" }), this.estado = this.estadoInicial();
+		super(), this.attachShadow({ mode: "open" }), this.estado = this.estadoInicial(), this.revisionesPedidos = /* @__PURE__ */ new Map(), this.clavesPedidosV2 = /* @__PURE__ */ new Set();
 	}
 	estadoInicial() {
 		return {
@@ -301,7 +301,7 @@ var m = "ucjc:descubrimiento:seleccion-cambiada@1", h = "ucjc:compra:carrito-cam
 			soloFavoritos: !1,
 			favoritos: [],
 			categoria: "todo",
-			precioMax: w.EUR,
+			precioMax: D.EUR,
 			moneda: "EUR",
 			tallas: [],
 			orden: "relevancia",
@@ -310,6 +310,9 @@ var m = "ucjc:descubrimiento:seleccion-cambiada@1", h = "ucjc:compra:carrito-cam
 			idioma: "es",
 			densidad: "comoda",
 			cantidadCarrito: {},
+			monedaCarrito: null,
+			carritoV2Recibido: !1,
+			carritoV1Recibido: !1,
 			checkoutEnCurso: !1,
 			resumenPedidos: null,
 			listaProductos: n.map((e) => ({
@@ -320,16 +323,16 @@ var m = "ucjc:descubrimiento:seleccion-cambiada@1", h = "ucjc:compra:carrito-cam
 		};
 	}
 	texto(e) {
-		return y[this.estado.idioma]?.[e] || y.es[e] || e;
+		return S[this.estado.idioma]?.[e] || S.es[e] || e;
 	}
 	nombreProducto(e) {
-		return this.estado.idioma === "en" && x[e.id]?.[0] || e.nombre;
+		return this.estado.idioma === "en" && w[e.id]?.[0] || e.nombre;
 	}
 	descripcionProducto(e) {
-		return this.estado.idioma === "en" && x[e.id]?.[1] || e.descripcion;
+		return this.estado.idioma === "en" && w[e.id]?.[1] || e.descripcion;
 	}
 	nombreCategoriaVisible(e) {
-		return this.estado.idioma === "en" && b[e] || e;
+		return this.estado.idioma === "en" && C[e] || e;
 	}
 	claveFavoritos() {
 		let e = this.estado.usuarioActivo?.id;
@@ -352,7 +355,7 @@ var m = "ucjc:descubrimiento:seleccion-cambiada@1", h = "ucjc:compra:carrito-cam
 		} catch {}
 	}
 	botonFavorito(e, t = !1) {
-		let n = this.estado.favoritos.includes(e.id), r = n ? this.texto("quitarFavoritos") : this.texto("verFavoritos"), i = `type="button" data-accion="favorito" data-id="${A(e.id)}" aria-pressed="${n}" aria-label="${r}: ${A(e.nombre)}"`;
+		let n = this.estado.favoritos.includes(e.id), r = n ? this.texto("quitarFavoritos") : this.texto("verFavoritos"), i = `type="button" data-accion="favorito" data-id="${N(e.id)}" aria-pressed="${n}" aria-label="${r}: ${N(e.nombre)}"`;
 		return t ? `<button class="btn-favorito-modal" ${i}>${n ? `♥ ${this.texto("quitarFavoritos")}` : `♡ ${this.texto("verFavoritos")}`}</button>` : `<button class="btn-favorito" ${i}>${n ? "♥" : "♡"}</button>`;
 	}
 	alternarFavorito(e) {
@@ -369,7 +372,7 @@ var m = "ucjc:descubrimiento:seleccion-cambiada@1", h = "ucjc:compra:carrito-cam
 			return;
 		}
 		let e = !this.estado.soloFavoritos;
-		this.estado.soloFavoritos = e, e && (this.estado.categoria = "todo", this.estado.soloOfertas = !1, this.estado.busqueda = "", this.estado.busquedaTexto = "", this.estado.precioMax = w[this.estado.moneda], this.estado.tallas = []), this.aplicarEstadoAControles(), this.pintarProductos();
+		this.estado.soloFavoritos = e, e && (this.estado.categoria = "todo", this.estado.soloOfertas = !1, this.estado.busqueda = "", this.estado.busquedaTexto = "", this.estado.precioMax = D[this.estado.moneda], this.estado.tallas = []), this.aplicarEstadoAControles(), this.pintarProductos();
 	}
 	precioOriginal(e, t = this.estado.moneda) {
 		return t === "USD" ? e.precioUSD : e.precioEUR;
@@ -396,7 +399,7 @@ var m = "ucjc:descubrimiento:seleccion-cambiada@1", h = "ucjc:compra:carrito-cam
 		}).format(e);
 	}
 	connectedCallback() {
-		d() || console.info("[descubrimiento] sin ucjcCampus: se usan los valores de reserva y window.dispatchEvent"), this.estado = {
+		f() || console.info("[descubrimiento] sin ucjcCampus: se usan los valores de reserva y window.dispatchEvent"), this.estado = {
 			...this.estadoInicial(),
 			usuarioActivo: this.estado.usuarioActivo
 		}, this.estado.favoritos = this.cargarFavoritos(), this.setAttribute("data-densidad", this.estado.densidad), this.pintarEstructura(), this.conectarEventos(), this.escucharSesion(), this.escucharContratosDiciembre(), this.leerUrl(), this.aplicarEstadoAControles(), this.pintarProductos(), this.emitirCampana(), this.emitirMoneda();
@@ -408,36 +411,58 @@ var m = "ucjc:descubrimiento:seleccion-cambiada@1", h = "ucjc:compra:carrito-cam
 		this.alCambiarSesion = (e) => {
 			let { autenticado: t = !1, usuario: n = null } = e.detail || {};
 			this.estado.usuarioActivo = t && n?.id != null && String(n.id).trim() ? n : null, this.estado.favoritos = this.cargarFavoritos(), this.estado.usuarioActivo && this.estado.resumenPedidos?.usuarioId === String(this.estado.usuarioActivo.id) || (this.estado.resumenPedidos = null), this.estado.usuarioActivo || (this.estado.soloFavoritos = !1, this.estado.checkoutEnCurso = !1, this.estado.cantidadCarrito = {}), this.actualizarPanelPedidos(), this.actualizarCheckout(), this.actualizarBarraSesion(), this.aplicarEstadoAControles(), this.pintarProductos();
-		}, this.dejarDeEscucharSesion?.(), this.dejarDeEscucharSesion = p(c, this.alCambiarSesion);
+		}, this.dejarDeEscucharSesion?.(), this.dejarDeEscucharSesion = m(l, this.alCambiarSesion);
 	}
 	escucharContratosDiciembre() {
 		(this.dejarDeEscucharContratos || []).forEach((e) => e?.()), this.dejarDeEscucharContratos = [];
 		let e = (e, t) => {
-			this.dejarDeEscucharContratos.push(p(e, t));
-		};
-		e(h, (e) => {
-			let t = e.detail || {};
-			if (!Array.isArray(t.lineas)) return;
-			let n = {};
-			for (let e of t.lineas) {
-				let t = String(e?.productoId ?? ""), r = Number(e?.cantidad);
-				t && Number.isFinite(r) && r > 0 && (n[t] = (n[t] || 0) + r);
+			this.dejarDeEscucharContratos.push(m(e, t));
+		}, t = (e, t) => {
+			let n = e.detail || {};
+			if (!Array.isArray(n.lineas)) return;
+			if (t === 2) {
+				if (![
+					"EUR",
+					"USD",
+					"GBP"
+				].includes(n.moneda)) return;
+				this.estado.carritoV2Recibido = !0, this.estado.monedaCarrito = n.moneda;
+			} else {
+				if (this.estado.carritoV2Recibido) return;
+				this.estado.monedaCarrito = null, this.estado.carritoV1Recibido = !0;
 			}
-			this.estado.cantidadCarrito = n, this.estado.checkoutEnCurso = !1, console.info("[evento ucjc]", h, t), this.actualizarCheckout(), this.pintarProductos(), this.actualizarModal();
-		}), e(g, (e) => {
+			let r = {};
+			for (let e of n.lineas) {
+				let t = String(e?.productoId ?? ""), n = Number(e?.cantidad);
+				t && Number.isFinite(n) && n > 0 && (r[t] = (r[t] || 0) + n);
+			}
+			this.estado.cantidadCarrito = r, this.estado.checkoutEnCurso = !1, console.info("[evento ucjc]", t === 2 ? _ : g, n), this.actualizarCheckout(), this.pintarProductos(), this.actualizarModal();
+		};
+		e(g, (e) => t(e, 1)), e(_, (e) => t(e, 2)), e(v, (e) => {
 			let t = e.detail || {};
-			typeof t.idioma == "string" && /^[a-z]{2,3}(?:-[a-z0-9]{2,8})*$/i.test(t.idioma) && (t.densidad === "comoda" || t.densidad === "compacta") && (console.info("[evento ucjc]", g, t), this.estado.idioma = t.idioma.toLowerCase(), this.estado.densidad = t.densidad, this.setAttribute("data-densidad", t.densidad), this.pintarEstructura(), this.conectarEventos(), this.aplicarEstadoAControles(), this.pintarProductos());
-		}), e(_, (e) => {
+			typeof t.idioma == "string" && /^[a-z]{2,3}(?:-[a-z0-9]{2,8})*$/i.test(t.idioma) && (t.densidad === "comoda" || t.densidad === "compacta") && (console.info("[evento ucjc]", v, t), this.estado.idioma = t.idioma.toLowerCase(), this.estado.densidad = t.densidad, this.setAttribute("data-densidad", t.densidad), this.pintarEstructura(), this.conectarEventos(), this.aplicarEstadoAControles(), this.pintarProductos());
+		}), e(y, (e) => {
 			let t = e.detail || {};
-			Number(t.totalLineas) > 0 && (console.info("[evento ucjc]", _, t), this.estado.checkoutEnCurso = !0, this.actualizarCheckout(), this.pintarProductos(), this.actualizarModal());
-		}), e(v, (e) => {
-			let t = e.detail || {};
-			console.info("[evento ucjc]", v, t), t.usuarioId == null || Number(t.totalPedidos) === 0 ? this.estado.resumenPedidos = null : this.estado.resumenPedidos = {
-				usuarioId: String(t.usuarioId),
-				totalPedidos: Number(t.totalPedidos),
-				ultimoPedidoId: t.ultimoPedidoId == null ? null : String(t.ultimoPedidoId)
-			}, this.actualizarPanelPedidos(), this.actualizarCheckout(), this.pintarProductos(), this.actualizarModal();
+			Number(t.totalLineas) > 0 && (console.info("[evento ucjc]", y, t), this.estado.checkoutEnCurso = !0, this.actualizarCheckout(), this.pintarProductos(), this.actualizarModal());
 		});
+		let n = (e, t) => {
+			let n = e.detail || {}, r = n.usuarioId == null ? "__logout__" : String(n.usuarioId);
+			if (t === 2) {
+				if (!Number.isInteger(n.revision) || n.revision < 1 || ![
+					"carga",
+					"pedido",
+					"logout",
+					"login"
+				].includes(n.causa) || n.revision <= (this.revisionesPedidos.get(r) || 0)) return;
+				this.revisionesPedidos.set(r, n.revision), this.clavesPedidosV2.add(r);
+			} else if (this.clavesPedidosV2.has(r)) return;
+			console.info("[evento ucjc]", t === 2 ? x : b, n), n.usuarioId == null || Number(n.totalPedidos) === 0 ? this.estado.resumenPedidos = null : this.estado.resumenPedidos = {
+				usuarioId: String(n.usuarioId),
+				totalPedidos: Number(n.totalPedidos),
+				ultimoPedidoId: n.ultimoPedidoId == null ? null : String(n.ultimoPedidoId)
+			}, this.actualizarPanelPedidos(), this.actualizarCheckout(), this.pintarProductos(), this.actualizarModal();
+		};
+		e(b, (e) => n(e, 1)), e(x, (e) => n(e, 2));
 	}
 	emitirSeleccion(e) {
 		let t = {
@@ -446,7 +471,7 @@ var m = "ucjc:descubrimiento:seleccion-cambiada@1", h = "ucjc:compra:carrito-cam
 			precio: e ? this.precioProducto(e, "EUR") : null,
 			momento: (/* @__PURE__ */ new Date()).toISOString()
 		};
-		console.info("[evento ucjc]", m, t), f(m, t);
+		console.info("[evento ucjc]", h, t), p(h, t);
 	}
 	actualizarCheckout() {
 		let e = this.shadowRoot.querySelector(".panel-checkout");
@@ -460,7 +485,7 @@ var m = "ucjc:descubrimiento:seleccion-cambiada@1", h = "ucjc:compra:carrito-cam
 	}
 	pintarEstructura() {
 		this.shadowRoot.innerHTML = `
-      <style>${r}${j}${M}${N}</style>
+      <style>${r}${P}${F}${I}</style>
 
       <header class="barra-superior">
         <div class="lateral lateral-izq">
@@ -478,7 +503,7 @@ var m = "ucjc:descubrimiento:seleccion-cambiada@1", h = "ucjc:compra:carrito-cam
       <div class="subbarra">
         <span id="sesion-container" class="estado-sesion" role="status"></span>
         <div class="controles-subbarra">
-          <button type="button" class="btn-bf" aria-pressed="false">${S.etiqueta}</button>
+          <button type="button" class="btn-bf" aria-pressed="false">${T.etiqueta}</button>
           <div class="selector-moneda" role="group" aria-label="Seleccionar moneda">
             <span>${this.texto("moneda")}</span>
             <button type="button" data-moneda="EUR" aria-pressed="true">€ EUR</button>
@@ -487,7 +512,7 @@ var m = "ucjc:descubrimiento:seleccion-cambiada@1", h = "ucjc:compra:carrito-cam
         </div>
       </div>
       <div class="banner-bf" hidden>
-        <p><strong>${S.etiqueta}</strong>: ${this.texto("hasta")} -${C}% ${this.texto("campanaTexto")}</p>
+        <p><strong>${T.etiqueta}</strong>: ${this.texto("hasta")} -${E}% ${this.texto("campanaTexto")}</p>
         <button type="button" class="btn-ver-ofertas" aria-pressed="false">${this.texto("verOfertas")}</button>
       </div>
 
@@ -499,7 +524,7 @@ var m = "ucjc:descubrimiento:seleccion-cambiada@1", h = "ucjc:compra:carrito-cam
       <nav class="navegacion" aria-label="Categorías">
         <button type="button" class="tab-ofertas" aria-pressed="false" hidden>${this.texto("ofertas")}</button>
         <button data-categoria="todo" aria-current="true">${this.texto("todo")}</button>
-        ${e.map((e) => `<button data-categoria="${e.id}">${A(this.nombreCategoriaVisible(e.nombre))}</button>`).join("")}
+        ${e.map((e) => `<button data-categoria="${e.id}">${N(this.nombreCategoriaVisible(e.nombre))}</button>`).join("")}
         <button type="button" class="tab-favoritos" aria-current="false">♡ ${this.texto("favoritos")}</button>
       </nav>
 
@@ -508,7 +533,7 @@ var m = "ucjc:descubrimiento:seleccion-cambiada@1", h = "ucjc:compra:carrito-cam
         <aside class="filtros" id="panel-filtros" aria-label="Filtros">
           <section>
             <h3>${this.texto("precioMaximo")} <span class="valor-precio">${this.formatearPrecio(this.estado.precioMax)}</span></h3>
-            <input type="range" name="precio" min="0" max="${w.EUR}" step="5" value="${w.EUR}" aria-label="Precio máximo" />
+            <input type="range" name="precio" min="0" max="${D.EUR}" step="5" value="${D.EUR}" aria-label="Precio máximo" />
           </section>
           <section>
             <h3>${this.texto("talla")}</h3>
@@ -548,23 +573,23 @@ var m = "ucjc:descubrimiento:seleccion-cambiada@1", h = "ucjc:compra:carrito-cam
 		let e = this.shadowRoot.querySelector("#modal-container"), t = this.estado.productoSeleccionado;
 		t ? (e.innerHTML = `
       <div class="modal-overlay" data-accion="cerrar">
-        <div class="modal-contenido" role="dialog" aria-modal="true" aria-labelledby="modal-titulo" tabindex="-1" data-producto="${A(t.id)}">
-          <div class="imagen modal-imagen">${o(t, A)}${this.insigniaOferta(t)}</div>
-          <h3 id="modal-titulo">${A(this.nombreProducto(t))}</h3>
+        <div class="modal-contenido" role="dialog" aria-modal="true" aria-labelledby="modal-titulo" tabindex="-1" data-producto="${N(t.id)}">
+          <div class="imagen modal-imagen">${o(t, N)}${this.insigniaOferta(t)}</div>
+          <h3 id="modal-titulo">${N(this.nombreProducto(t))}</h3>
           <p class="precio">${this.htmlPrecio(t)}</p>
-          ${t.descripcion ? `<p class="descripcion">${A(this.descripcionProducto(t))}</p>` : ""}
-          <p><strong>${this.texto("categoria")}</strong> ${A(this.nombreCategoriaVisible(this.nombreCategoria(t.categoria)))}</p>
+          ${t.descripcion ? `<p class="descripcion">${N(this.descripcionProducto(t))}</p>` : ""}
+          <p><strong>${this.texto("categoria")}</strong> ${N(this.nombreCategoriaVisible(this.nombreCategoria(t.categoria)))}</p>
           ${t.tallas.length ? `
                 <div>
                   <strong>${this.texto("talla")}:</strong>
-                  <div class="selector-talla" role="group" aria-label="Talla de ${A(t.nombre)}">
+                  <div class="selector-talla" role="group" aria-label="Talla de ${N(t.nombre)}">
                     ${this.botonesTalla(t)}
                   </div>
                 </div>
               ` : `<p><strong>${this.texto("talla")}:</strong> ${this.texto("tallaUnica")}</p>`}
           <p class="error-talla" role="alert" hidden></p>
           <div class="acciones-modal">
-            <button type="button" class="btn-anadir-modal" data-accion="anadir" data-id="${A(t.id)}" aria-label="${this.texto("anadirCarrito")} ${A(this.nombreProducto(t))}">${this.texto("anadirCarrito")}</button>
+            <button type="button" class="btn-anadir-modal" data-accion="anadir" data-id="${N(t.id)}" aria-label="${this.texto("anadirCarrito")} ${N(this.nombreProducto(t))}">${this.texto("anadirCarrito")}</button>
             ${this.botonFavorito(t, !0)}
             <button type="button" class="btn-cerrar-modal" data-accion="cerrar">${this.texto("cerrar")}</button>
           </div>
@@ -573,7 +598,7 @@ var m = "ucjc:descubrimiento:seleccion-cambiada@1", h = "ucjc:compra:carrito-cam
     `, e.querySelector(".modal-contenido").focus()) : e.innerHTML = "";
 	}
 	botonesTalla(e) {
-		return e.tallas.map((t) => `<button type="button" data-accion="talla" data-id="${A(e.id)}" data-talla="${t}" aria-pressed="${this.estado.tallaElegida[e.id] === t}">${t}</button>`).join("");
+		return e.tallas.map((t) => `<button type="button" data-accion="talla" data-id="${N(e.id)}" data-talla="${t}" aria-pressed="${this.estado.tallaElegida[e.id] === t}">${t}</button>`).join("");
 	}
 	abrirModal(e, t) {
 		this.elementoPrevio = t, this.estado.productoSeleccionado = { ...e }, this.actualizarModal(), this.emitirSeleccion(e);
@@ -603,18 +628,18 @@ var m = "ucjc:descubrimiento:seleccion-cambiada@1", h = "ucjc:compra:carrito-cam
 		e.querySelector(".selector-moneda").addEventListener("click", (t) => {
 			let n = t.target.closest("button[data-moneda]");
 			if (!n || n.dataset.moneda === this.estado.moneda) return;
-			let r = this.estado.precioMax / w[this.estado.moneda];
+			let r = this.estado.precioMax / D[this.estado.moneda];
 			this.estado.moneda = n.dataset.moneda;
-			let i = w[this.estado.moneda];
+			let i = D[this.estado.moneda];
 			this.estado.precioMax = r >= 1 ? i : Math.min(i, Math.round(r * i / 5) * 5), e.querySelectorAll(".selector-moneda button").forEach((e) => e.setAttribute("aria-pressed", String(e.dataset.moneda === this.estado.moneda)));
 			let a = e.querySelector("input[name=\"precio\"]");
 			a.max = i, a.value = this.estado.precioMax, e.querySelector(".valor-precio").textContent = this.formatearPrecio(this.estado.precioMax), this.pintarProductos(), this.actualizarModal(), this.emitirMoneda();
 		});
 		let t = e.querySelector(".barra-busqueda"), n = t.querySelector("input[name=\"q\"]"), r = () => {
-			clearTimeout(this.temporizadorBusqueda), this.estado.busquedaTexto = n.value.trim(), this.estado.busqueda = O(n.value), this.pintarProductos();
+			clearTimeout(this.temporizadorBusqueda), this.estado.busquedaTexto = n.value.trim(), this.estado.busqueda = j(n.value), this.pintarProductos();
 		};
 		n.addEventListener("input", () => {
-			clearTimeout(this.temporizadorBusqueda), this.temporizadorBusqueda = setTimeout(r, T);
+			clearTimeout(this.temporizadorBusqueda), this.temporizadorBusqueda = setTimeout(r, O);
 		}), t.addEventListener("submit", (e) => {
 			e.preventDefault(), r();
 		}), e.querySelector(".panel-pedidos").addEventListener("click", (e) => {
@@ -676,15 +701,15 @@ var m = "ucjc:descubrimiento:seleccion-cambiada@1", h = "ucjc:compra:carrito-cam
 		this.estado.soloFavoritos = !1, this.estado.soloOfertas = this.estado.campanaActiva && e, this.aplicarEstadoAControles(), this.pintarProductos();
 	}
 	emitirCampana() {
-		f(l, {
+		p(u, {
 			activa: this.estado.campanaActiva,
-			codigo: S.codigo,
-			etiqueta: S.etiqueta,
+			codigo: T.codigo,
+			etiqueta: T.etiqueta,
 			momento: (/* @__PURE__ */ new Date()).toISOString()
 		});
 	}
 	emitirMoneda() {
-		f(u, {
+		p(d, {
 			moneda: this.estado.moneda,
 			momento: (/* @__PURE__ */ new Date()).toISOString()
 		});
@@ -715,7 +740,7 @@ var m = "ucjc:descubrimiento:seleccion-cambiada@1", h = "ucjc:compra:carrito-cam
 		return n ? n.nombre : t;
 	}
 	coincideBusqueda(t, n) {
-		let r = e.find((e) => e.id === t.categoria), i = O(`${t.nombre} ${this.nombreProducto(t)} ${r ? r.nombre : ""} ${r ? this.nombreCategoriaVisible(r.nombre) : ""}`);
+		let r = e.find((e) => e.id === t.categoria), i = j(`${t.nombre} ${this.nombreProducto(t)} ${r ? r.nombre : ""} ${r ? this.nombreCategoriaVisible(r.nombre) : ""}`);
 		return n.split(/\s+/).every((e) => i.includes(e));
 	}
 	cumpleFiltros(e, t = !1) {
@@ -731,21 +756,21 @@ var m = "ucjc:descubrimiento:seleccion-cambiada@1", h = "ucjc:compra:carrito-cam
 		t.querySelector(".contador").textContent = this.estado.soloFavoritos ? `${e.length} ${this.texto("favoritos").toLowerCase()}` : `${e.length} ${this.texto("unidades")}`, this.pintarChips(), this.pintarNotaTalla();
 		let n = t.querySelector(".rejilla"), r = t.activeElement, i = r && n.contains(r) ? this.selectorBoton(r) : null;
 		n.innerHTML = e.length ? e.map((e) => `
-          <article class="tarjeta" data-producto="${A(e.id)}">
-            <div class="imagen">${o(e, A)}${this.insigniaOferta(e)}${this.botonFavorito(e)}</div>
+          <article class="tarjeta" data-producto="${N(e.id)}">
+            <div class="imagen">${o(e, N)}${this.insigniaOferta(e)}${this.botonFavorito(e)}</div>
             <div class="info">
-              <h4>${A(this.nombreProducto(e))}</h4>
-              ${(this.estado.cantidadCarrito[e.id] || 0) > 0 ? `<span class="etiqueta-carrito">${this.texto("enCarrito")} (${this.estado.cantidadCarrito[e.id]})</span>` : ""}
+              <h4>${N(this.nombreProducto(e))}</h4>
+              ${(this.estado.cantidadCarrito[e.id] || 0) > 0 ? `<span class="etiqueta-carrito">${this.texto("enCarrito")} (${this.estado.cantidadCarrito[e.id]})${this.estado.monedaCarrito ? ` · ${this.estado.monedaCarrito}` : ""}</span>` : ""}
               <span class="precio">${this.htmlPrecio(e)}</span>
               ${e.tallas.length ? `
-                    <div class="selector-talla" role="group" aria-label="${this.texto("talla")} ${A(this.nombreProducto(e))}">
+                    <div class="selector-talla" role="group" aria-label="${this.texto("talla")} ${N(this.nombreProducto(e))}">
                       ${this.botonesTalla(e)}
                     </div>
                   ` : ""}
               <p class="error-talla" role="alert" hidden></p>
               <div class="acciones">
-                <button class="btn-ver" data-accion="ver" data-id="${e.id}" aria-label="${this.texto("detalles")} ${A(this.nombreProducto(e))}">${this.texto("ver")}</button>
-                <button class="btn-anadir" data-accion="anadir" data-id="${e.id}" aria-label="${this.texto("anadirCarrito")} ${A(this.nombreProducto(e))}">${this.texto("anadir")}</button>
+                <button class="btn-ver" data-accion="ver" data-id="${e.id}" aria-label="${this.texto("detalles")} ${N(this.nombreProducto(e))}">${this.texto("ver")}</button>
+                <button class="btn-anadir" data-accion="anadir" data-id="${e.id}" aria-label="${this.texto("anadirCarrito")} ${N(this.nombreProducto(e))}">${this.texto("anadir")}</button>
               </div>
             </div>
           </article>
@@ -771,7 +796,7 @@ var m = "ucjc:descubrimiento:seleccion-cambiada@1", h = "ucjc:compra:carrito-cam
 		}), t !== "todo" && a.push({
 			quitar: "categoria",
 			texto: this.nombreCategoriaVisible(this.nombreCategoria(t))
-		}), n < w[i] && a.push({
+		}), n < D[i] && a.push({
 			quitar: "precio",
 			texto: `${this.texto("hastaChip")} ${this.formatearPrecio(n)}`
 		}), r.forEach((e) => a.push({
@@ -781,8 +806,8 @@ var m = "ucjc:descubrimiento:seleccion-cambiada@1", h = "ucjc:compra:carrito-cam
 		}));
 		let o = this.shadowRoot.querySelector(".chips");
 		o.hidden = a.length === 0, o.innerHTML = a.map((e) => `
-      <button type="button" class="chip" data-quitar="${e.quitar}" data-valor="${A(e.valor || "")}" aria-label="${this.texto("quitarFiltro")}: ${A(e.texto)}">
-        ${A(e.texto)} <span aria-hidden="true">&times;</span>
+      <button type="button" class="chip" data-quitar="${e.quitar}" data-valor="${N(e.valor || "")}" aria-label="${this.texto("quitarFiltro")}: ${N(e.texto)}">
+        ${N(e.texto)} <span aria-hidden="true">&times;</span>
       </button>
     `).join("");
 	}
@@ -792,7 +817,7 @@ var m = "ucjc:descubrimiento:seleccion-cambiada@1", h = "ucjc:compra:carrito-cam
 	}
 	quitarFiltro(e, t) {
 		let n = this.shadowRoot;
-		e === "busqueda" && (n.querySelector("input[name=\"q\"]").value = "", this.estado.busqueda = "", this.estado.busquedaTexto = "", this.pintarProductos()), e === "categoria" && this.cambiarCategoria("todo"), e === "ofertas" && this.fijarSoloOfertas(!1), e === "precio" && (this.estado.precioMax = w[this.estado.moneda], n.querySelector("input[name=\"precio\"]").value = this.estado.precioMax, n.querySelector(".valor-precio").textContent = this.formatearPrecio(this.estado.precioMax), this.pintarProductos()), e === "talla" && (this.estado.tallas = this.estado.tallas.filter((e) => e !== t), n.querySelector(`.tallas [data-talla="${t}"]`)?.setAttribute("aria-pressed", "false"), this.pintarProductos());
+		e === "busqueda" && (n.querySelector("input[name=\"q\"]").value = "", this.estado.busqueda = "", this.estado.busquedaTexto = "", this.pintarProductos()), e === "categoria" && this.cambiarCategoria("todo"), e === "ofertas" && this.fijarSoloOfertas(!1), e === "precio" && (this.estado.precioMax = D[this.estado.moneda], n.querySelector("input[name=\"precio\"]").value = this.estado.precioMax, n.querySelector(".valor-precio").textContent = this.formatearPrecio(this.estado.precioMax), this.pintarProductos()), e === "talla" && (this.estado.tallas = this.estado.tallas.filter((e) => e !== t), n.querySelector(`.tallas [data-talla="${t}"]`)?.setAttribute("aria-pressed", "false"), this.pintarProductos());
 	}
 	necesitaTalla(e) {
 		return e.tallas.length ? !e.tallas.includes(this.estado.tallaElegida[e.id]) : !1;
@@ -813,18 +838,26 @@ var m = "ucjc:descubrimiento:seleccion-cambiada@1", h = "ucjc:compra:carrito-cam
 		t.textContent = "", t.hidden = !0;
 	}
 	anadirAlCarrito(e) {
-		f(s, {
+		let t = {
 			productoId: e.id,
 			nombre: e.nombre,
 			precio: this.precioProducto(e, "EUR"),
 			cantidad: 1
-		});
-		let t = this.estado.tallaElegida[e.id];
-		this.mostrarAviso(`${this.texto("avisoAnadido")} ${this.nombreProducto(e)}${t ? ` (${this.texto("tamanio")} ${t})` : ""}, ${this.formatearPrecio(this.precioProducto(e))}`, "anadido");
+		};
+		if (this.estado.carritoV2Recibido || !this.estado.carritoV1Recibido) {
+			let n = {
+				...t,
+				precio: this.precioProducto(e, this.estado.moneda),
+				moneda: this.estado.moneda
+			};
+			console.info("[evento ucjc]", c, n), p(c, n);
+		} else console.info("[evento ucjc]", s, t), p(s, t);
+		let n = this.estado.tallaElegida[e.id];
+		this.mostrarAviso(`${this.texto("avisoAnadido")} ${this.nombreProducto(e)}${n ? ` (${this.texto("tamanio")} ${n})` : ""}, ${this.formatearPrecio(this.precioProducto(e))}`, "anadido");
 	}
 	mostrarAviso(e, t) {
 		let n = this.shadowRoot.querySelector(".aviso");
-		n.textContent = e, n.className = `aviso ${t} visible`, clearTimeout(this.temporizadorAviso), this.temporizadorAviso = setTimeout(() => n.classList.remove("visible"), E);
+		n.textContent = e, n.className = `aviso ${t} visible`, clearTimeout(this.temporizadorAviso), this.temporizadorAviso = setTimeout(() => n.classList.remove("visible"), k);
 	}
 	leerUrl() {
 		let n;
@@ -834,13 +867,13 @@ var m = "ucjc:descubrimiento:seleccion-cambiada@1", h = "ucjc:compra:carrito-cam
 			return;
 		}
 		let r = this.estado, i = n.get("desc_moneda");
-		i && w[i] && (r.moneda = i), r.precioMax = w[r.moneda];
+		i && D[i] && (r.moneda = i), r.precioMax = D[r.moneda];
 		let a = Number(n.get("desc_pmax"));
-		n.has("desc_pmax") && Number.isFinite(a) && (r.precioMax = Math.min(w[r.moneda], Math.max(0, a)));
+		n.has("desc_pmax") && Number.isFinite(a) && (r.precioMax = Math.min(D[r.moneda], Math.max(0, a)));
 		let o = n.get("desc_cat");
-		o && e.some((e) => e.id === o) && (r.categoria = o), r.busquedaTexto = (n.get("desc_q") || "").trim(), r.busqueda = O(r.busquedaTexto), r.tallas = (n.get("desc_tallas") || "").split(",").filter((e) => t.includes(e));
+		o && e.some((e) => e.id === o) && (r.categoria = o), r.busquedaTexto = (n.get("desc_q") || "").trim(), r.busqueda = j(r.busquedaTexto), r.tallas = (n.get("desc_tallas") || "").split(",").filter((e) => t.includes(e));
 		let s = n.get("desc_orden");
-		D.includes(s) && (r.orden = s), r.campanaActiva = n.get("desc_bf") === "1", r.soloOfertas = r.campanaActiva && n.get("desc_ofertas") === "1";
+		A.includes(s) && (r.orden = s), r.campanaActiva = n.get("desc_bf") === "1", r.soloOfertas = r.campanaActiva && n.get("desc_ofertas") === "1";
 	}
 	aplicarEstadoAControles() {
 		this.setAttribute("data-densidad", this.estado.densidad);
@@ -849,12 +882,12 @@ var m = "ucjc:descubrimiento:seleccion-cambiada@1", h = "ucjc:compra:carrito-cam
 		let n = e.querySelector(".btn-ver-ofertas");
 		n.setAttribute("aria-pressed", String(t.soloOfertas)), n.textContent = t.soloOfertas ? this.texto("verTodo") : this.texto("verOfertas"), e.querySelectorAll(".selector-moneda button").forEach((e) => e.setAttribute("aria-pressed", String(e.dataset.moneda === t.moneda)));
 		let r = e.querySelector("input[name=\"precio\"]");
-		r.max = w[t.moneda], r.value = t.precioMax, e.querySelector(".valor-precio").textContent = this.formatearPrecio(t.precioMax), e.querySelectorAll(".tallas button").forEach((e) => e.setAttribute("aria-pressed", String(t.tallas.includes(e.dataset.talla)))), e.querySelector("select[name=\"orden\"]").value = t.orden;
+		r.max = D[t.moneda], r.value = t.precioMax, e.querySelector(".valor-precio").textContent = this.formatearPrecio(t.precioMax), e.querySelectorAll(".tallas button").forEach((e) => e.setAttribute("aria-pressed", String(t.tallas.includes(e.dataset.talla)))), e.querySelector("select[name=\"orden\"]").value = t.orden;
 	}
 };
-customElements.get("ucjc-descubrimiento") || customElements.define("ucjc-descubrimiento", P);
-var F = {
+customElements.get("ucjc-descubrimiento") || customElements.define("ucjc-descubrimiento", L);
+var R = {
 	nombre: "descubrimiento",
-	version: "0.2.1"
+	version: "0.2.2"
 };
-export { s as EVENTO_ANADIR_AL_CARRITO, l as EVENTO_CAMPANA_CAMBIADA, h as EVENTO_CARRITO_CAMBIADO, _ as EVENTO_CHECKOUT_INICIADO, v as EVENTO_LISTA_PEDIDOS_CAMBIADA, u as EVENTO_MONEDA_CAMBIADA, g as EVENTO_PREFERENCIAS_CAMBIADAS, m as EVENTO_SELECCION_CAMBIADA, c as EVENTO_SESION_CAMBIADA, F as default };
+export { s as EVENTO_ANADIR_AL_CARRITO, c as EVENTO_ANADIR_AL_CARRITO_V2, u as EVENTO_CAMPANA_CAMBIADA, g as EVENTO_CARRITO_CAMBIADO, _ as EVENTO_CARRITO_CAMBIADO_V2, y as EVENTO_CHECKOUT_INICIADO, b as EVENTO_LISTA_PEDIDOS_CAMBIADA, x as EVENTO_LISTA_PEDIDOS_CAMBIADA_V2, d as EVENTO_MONEDA_CAMBIADA, v as EVENTO_PREFERENCIAS_CAMBIADAS, h as EVENTO_SELECCION_CAMBIADA, l as EVENTO_SESION_CAMBIADA, R as default };
