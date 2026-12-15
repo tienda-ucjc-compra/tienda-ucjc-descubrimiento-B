@@ -77,7 +77,7 @@ export const ESTILOS = `
   .btn-bf {
     padding: .7rem 1.15rem;
     border: 2px solid var(--ucjc-edge, #d9e1dd);
-    border-radius: 10px;
+    border-radius: var(--ucjc-radius, 6px);
     background: linear-gradient(120deg, var(--ucjc-ink, #1a242c) 0%, var(--ucjc-brand, #0b3d4a) 55%, var(--ucjc-brand-bright, #146b7a) 100%);
     color: var(--ucjc-panel, #fbfcfb);
     font-weight: 800;
@@ -109,7 +109,7 @@ export const ESTILOS = `
     gap: 1rem;
     margin: .75rem 1rem;
     padding: 1.5rem;
-    border-radius: 14px;
+    border-radius: calc(var(--ucjc-radius, 6px) * 2);
     background: linear-gradient(120deg, var(--ucjc-ink, #1a242c) 0%, var(--ucjc-brand, #0b3d4a) 55%, var(--ucjc-brand-bright, #146b7a) 100%);
     color: var(--ucjc-panel, #fbfcfb);
     box-shadow: 0 5px 18px color-mix(in srgb, var(--ucjc-brand, #0b3d4a) 25%, transparent);
@@ -123,7 +123,7 @@ export const ESTILOS = `
   .btn-ver-ofertas {
     padding: .75rem 1.25rem;
     border: none;
-    border-radius: 9px;
+    border-radius: var(--ucjc-radius, 6px);
     background: var(--ucjc-panel, #fbfcfb);
     color: var(--ucjc-brand, #0b3d4a);
     font-weight: 800;

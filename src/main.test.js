@@ -1,5 +1,5 @@
 
-import { describe, it, expect, beforeEach, afterEach } from 'vitest';
+import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import './main.js';
 import { PRODUCTOS } from './productos.js';
 
@@ -95,8 +95,15 @@ describe('ucjc:descubrimiento:anadir-al-carrito@2', () => {
       moneda: 'EUR',
     });
 
-    // No se emiten @1 y @2 por el mismo clic.
-    expect(de(EV_ANADIR_V1)).toHaveLength(0);
+    // En el mismo clic sale también @1, antes que @2, y siempre en euros.
+    expect(de(EV_ANADIR_V1)).toEqual([{
+      productoId: sinTallas.id,
+      nombre: sinTallas.nombre,
+      precio: sinTallas.precioEUR,
+      cantidad: 1,
+    }]);
+    expect(recibidos.map((r) => r.nombre).filter((n) => n.includes('anadir')))
+      .toEqual([EV_ANADIR_V1, EV_ANADIR]);
   });
 
   it('no se emite si el producto necesita talla y no se ha elegido', () => {
@@ -129,7 +136,7 @@ describe('ucjc:descubrimiento:anadir-al-carrito@2', () => {
     ]);
   });
 
-  it('en USD envía el precio USD sin duplicar la acción en @1', () => {
+  it('en USD envía @2 en dólares y @1 en euros', () => {
     montar();
 
     boton('[data-moneda="USD"]').click();
@@ -140,7 +147,9 @@ describe('ucjc:descubrimiento:anadir-al-carrito@2', () => {
       moneda: 'USD',
     });
 
-    expect(de(EV_ANADIR_V1)).toHaveLength(0);
+    expect(de(EV_ANADIR_V1)).toHaveLength(1);
+    expect(de(EV_ANADIR_V1)[0].precio).toBe(sinTallas.precioEUR);
+    expect(de(EV_ANADIR_V1)[0]).not.toHaveProperty('moneda');
   });
 
   it('con Black Friday envía el precio rebajado y ningún campo extra', () => {
@@ -160,55 +169,19 @@ describe('ucjc:descubrimiento:anadir-al-carrito@2', () => {
     expect(detail).not.toHaveProperty('descuento');
   });
 
-  it('con Compra antigua que anuncia carrito@1 emite solo anadir@1', () => {
+  it('emite @1 y @2 una sola vez por clic, anuncie Compra lo que anuncie', () => {
+    const detail = { lineas: [], totalLineas: 0, momento: new Date().toISOString() };
     montar();
 
-    window.dispatchEvent(new CustomEvent(EV_CARRITO_V1, {
-      detail: {
-        lineas: [],
-        totalLineas: 0,
-        momento: new Date().toISOString(),
-      },
-    }));
-
-    boton('[data-moneda="USD"]').click();
+    window.dispatchEvent(new CustomEvent(EV_CARRITO_V1, { detail }));
     enTarjeta(sinTallas.id, '[data-accion="anadir"]').click();
-
-    expect(de(EV_ANADIR)).toHaveLength(0);
-    expect(de(EV_ANADIR_V1)).toEqual([
-      {
-        productoId: sinTallas.id,
-        nombre: sinTallas.nombre,
-        precio: sinTallas.precioEUR,
-        cantidad: 1,
-      },
-    ]);
-  });
-
-  it('cuando Compra anuncia carrito@2 emite solo anadir@2', () => {
-    montar();
-
-    window.dispatchEvent(new CustomEvent(EV_CARRITO_V1, {
-      detail: {
-        lineas: [],
-        totalLineas: 0,
-        momento: new Date().toISOString(),
-      },
-    }));
-
-    window.dispatchEvent(new CustomEvent(EV_CARRITO_V2, {
-      detail: {
-        lineas: [],
-        totalLineas: 0,
-        moneda: 'EUR',
-        momento: new Date().toISOString(),
-      },
-    }));
-
-    enTarjeta(sinTallas.id, '[data-accion="anadir"]').click();
-
+    expect(de(EV_ANADIR_V1)).toHaveLength(1);
     expect(de(EV_ANADIR)).toHaveLength(1);
-    expect(de(EV_ANADIR_V1)).toHaveLength(0);
+
+    window.dispatchEvent(new CustomEvent(EV_CARRITO_V2, { detail: { ...detail, moneda: 'EUR' } }));
+    enTarjeta(sinTallas.id, '[data-accion="anadir"]').click();
+    expect(de(EV_ANADIR_V1)).toHaveLength(2);
+    expect(de(EV_ANADIR)).toHaveLength(2);
   });
 });
 
@@ -488,14 +461,20 @@ describe('limpiar filtros no olvida el carrito', () => {
 
     expect(enTarjeta('prod-108', '.etiqueta-carrito').textContent).toContain('EUR');
   });
+});
 
-  it('sigue usando @1 si Compra solo conoce @1', () => {
+// El shell ya escribe en consola cada evento; si la pieza también lo hace, sale repetido.
+describe('consola', () => {
+  it('no repite los eventos que ya registra el shell', () => {
+    const info = vi.spyOn(console, 'info').mockImplementation(() => {});
     montar();
-    avisarCarrito(EV_CARRITO_V1);
-    boton('.limpiar').click();
+    window.dispatchEvent(new CustomEvent(EV_CARRITO_V2, {
+      detail: { lineas: [], totalLineas: 0, moneda: 'EUR', momento: new Date().toISOString() },
+    }));
     enTarjeta('prod-108', '[data-accion="anadir"]').click();
+    enTarjeta('prod-108', '[data-accion="ver"]').click();
 
-    expect(de(EV_ANADIR_V1)).toHaveLength(1);
-    expect(de(EV_ANADIR)).toHaveLength(0);
+    expect(info.mock.calls.filter(([a]) => a === '[evento ucjc]')).toEqual([]);
+    info.mockRestore();
   });
 });

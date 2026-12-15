@@ -263,7 +263,6 @@ class UcjcDescubrimiento extends HTMLElement {
       cantidadCarrito: {},
       monedaCarrito: null,
       carritoV2Recibido: false,
-      carritoV1Recibido: false, // NUEVO: compatibilidad con Compra antigua
       checkoutEnCurso: false,
       resumenPedidos: null,
       listaProductos: PRODUCTOS.map(p => ({ ...p, tallas: [...p.tallas] })),
@@ -477,7 +476,6 @@ class UcjcDescubrimiento extends HTMLElement {
       } else {
         if (this.estado.carritoV2Recibido) return;
         this.estado.monedaCarrito = null;
-        this.estado.carritoV1Recibido = true;
       }
 
       const cantidades = {};
@@ -490,7 +488,6 @@ class UcjcDescubrimiento extends HTMLElement {
       }
       this.estado.cantidadCarrito = cantidades;
       this.estado.checkoutEnCurso = false;
-      console.info('[evento ucjc]', version === 2 ? EVENTO_CARRITO_CAMBIADO_V2 : EVENTO_CARRITO_CAMBIADO, dato);
       this.actualizarCheckout();
       this.pintarProductos();
       this.actualizarModal();
@@ -505,7 +502,6 @@ class UcjcDescubrimiento extends HTMLElement {
       // pero sí aplicamos la densidad solicitada.
       if (typeof dato.idioma !== 'string' || !/^[a-z]{2,3}(?:-[a-z0-9]{2,8})*$/i.test(dato.idioma)) return;
       if (dato.densidad !== 'comoda' && dato.densidad !== 'compacta') return;
-      console.info('[evento ucjc]', EVENTO_PREFERENCIAS_CAMBIADAS, dato);
       this.estado.idioma = dato.idioma.toLowerCase();
       this.estado.densidad = dato.densidad;
       this.setAttribute('data-densidad', dato.densidad);
@@ -519,7 +515,6 @@ class UcjcDescubrimiento extends HTMLElement {
     registrar(EVENTO_CHECKOUT_INICIADO, (evento) => {
       const dato = evento.detail || {};
       if (!(Number(dato.totalLineas) > 0)) return;
-      console.info('[evento ucjc]', EVENTO_CHECKOUT_INICIADO, dato);
       this.estado.checkoutEnCurso = true;
       this.actualizarCheckout();
       this.pintarProductos();
@@ -542,7 +537,6 @@ class UcjcDescubrimiento extends HTMLElement {
         return;
       }
 
-      console.info('[evento ucjc]', version === 2 ? EVENTO_LISTA_PEDIDOS_CAMBIADA_V2 : EVENTO_LISTA_PEDIDOS_CAMBIADA, dato);
       if (dato.usuarioId == null || Number(dato.totalPedidos) === 0) {
         this.estado.resumenPedidos = null;
       } else {
@@ -570,7 +564,6 @@ class UcjcDescubrimiento extends HTMLElement {
       precio: producto ? this.precioProducto(producto, 'EUR') : null,
       momento: new Date().toISOString()
     };
-    console.info('[evento ucjc]', EVENTO_SELECCION_CAMBIADA, detail);
     emitir(EVENTO_SELECCION_CAMBIADA, detail);
   }
 
@@ -987,11 +980,11 @@ class UcjcDescubrimiento extends HTMLElement {
     // Vuelve todo al estado inicial, moneda incluida (EUR); solo se conservan la sesión, el catálogo y las tallas elegidas
     // (Black Friday no es un filtro: la campaña sigue encendida aunque se limpien los filtros)
     const { listaProductos, usuarioActivo, tallaElegida, campanaActiva, favoritos, soloFavoritos, moneda,
-      idioma, densidad, cantidadCarrito, monedaCarrito, carritoV1Recibido, carritoV2Recibido,
+      idioma, densidad, cantidadCarrito, monedaCarrito, carritoV2Recibido,
       checkoutEnCurso, resumenPedidos } = this.estado;
     this.estado = { ...this.estadoInicial(), listaProductos, usuarioActivo, tallaElegida,
       campanaActiva, favoritos, soloFavoritos, idioma, densidad, cantidadCarrito,
-      monedaCarrito, carritoV1Recibido, carritoV2Recibido, checkoutEnCurso, resumenPedidos };
+      monedaCarrito, carritoV2Recibido, checkoutEnCurso, resumenPedidos };
     this.aplicarEstadoAControles();
     this.pintarProductos();
     // Si al limpiar la moneda vuelve a EUR, Compra tiene que enterarse
@@ -1184,30 +1177,13 @@ class UcjcDescubrimiento extends HTMLElement {
     mensaje.hidden = true;
   }
 
-  // Emite un SOLO evento por pulsación para no duplicar líneas en Compra.
-  // Si Compra anuncia carrito@2, usamos anadir@2 con la moneda visible.
-  // Si solo anuncia carrito@1 (o aún no ha anunciado nada), conservamos
-  // anadir@1 con precio en EUR para no romper variantes antiguas.
+  // En cada pulsación salen los dos contratos firmados: @1 (siempre en euros) y @2 (con la
+  // moneda del catálogo). Van seguidos y con el mismo producto para que Compra lo cuente una vez.
   anadirAlCarrito(producto) {
-    const base = {
-      productoId: producto.id,
-      nombre: producto.nombre,
-      precio: this.precioProducto(producto, 'EUR'),
-      cantidad: 1,
-    };
-    // NUEVO: usar @2 por defecto; @1 solo cuando Compra anuncia exclusivamente @1.
-    if (this.estado.carritoV2Recibido || !this.estado.carritoV1Recibido) {
-      const detail = {
-        ...base,
-        precio: this.precioProducto(producto, this.estado.moneda),
-        moneda: this.estado.moneda,
-      };
-      console.info('[evento ucjc]', EVENTO_ANADIR_AL_CARRITO_V2, detail);
-      emitir(EVENTO_ANADIR_AL_CARRITO_V2, detail);
-    } else {
-      console.info('[evento ucjc]', EVENTO_ANADIR_AL_CARRITO, base);
-      emitir(EVENTO_ANADIR_AL_CARRITO, base);
-    }
+    const { moneda } = this.estado;
+    const base = { productoId: producto.id, nombre: producto.nombre, cantidad: 1 };
+    emitir(EVENTO_ANADIR_AL_CARRITO, { ...base, precio: this.precioProducto(producto, 'EUR') });
+    emitir(EVENTO_ANADIR_AL_CARRITO_V2, { ...base, precio: this.precioProducto(producto, moneda), moneda });
     const talla = this.estado.tallaElegida[producto.id];
     this.mostrarAviso(`${this.texto('avisoAnadido')} ${this.nombreProducto(producto)}${talla ? ` (${this.texto('tamanio')} ${talla})` : ''}, ${this.formatearPrecio(this.precioProducto(producto))}`, 'anadido');
   }

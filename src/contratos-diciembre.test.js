@@ -264,7 +264,7 @@ describe('cinco contratos anteriores: Descubrimiento B', () => {
 });
 
 describe('tres contratos @2 firmados el 14/12/2026', () => {
-  it('anadir@2: precio USD, moneda y un único evento por clic', () => {
+  it('anadir@2: precio USD y moneda, junto a @1 en euros', () => {
     const v1 = [];
     const v2 = [];
 
@@ -297,7 +297,9 @@ describe('tres contratos @2 firmados el 14/12/2026', () => {
         }
       ]);
 
-      expect(v1).toHaveLength(0);
+      expect(v1).toEqual([
+        { productoId: p.id, nombre: p.nombre, precio: p.precioEUR, cantidad: 1 }
+      ]);
     } finally {
       window.removeEventListener(EVENTO_ANADIR_AL_CARRITO, onV1);
       window.removeEventListener(EVENTO_ANADIR_AL_CARRITO_V2, onV2);

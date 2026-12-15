@@ -13,9 +13,9 @@ Catálogo de la Tienda UCJC (variante B de Descubrimiento), hecho como Web Compo
 
 ## Versión
 
-`v0.2.3`, con los contratos `v0.2.17` (incluye los tres `@2` del 14/12/2026).
+`v0.2.4`, con los contratos `v0.2.17` (incluye los tres `@2` del 14/12/2026).
 
-https://tienda-ucjc-compra.github.io/tienda-ucjc-descubrimiento-B/v0.2.3/remote.js
+https://tienda-ucjc-compra.github.io/tienda-ucjc-descubrimiento-B/v0.2.4/remote.js
 
 ## Qué hace
 
@@ -30,7 +30,7 @@ https://tienda-ucjc-compra.github.io/tienda-ucjc-descubrimiento-B/v0.2.3/remote.
 
 | Evento | Cuándo | Datos |
 | --- | --- | --- |
-| `ucjc:descubrimiento:anadir-al-carrito@1` | Al pulsar «Añadir», si Compra solo conoce `@1` | `productoId`, `nombre`, `precio` (en euros), `cantidad` |
+| `ucjc:descubrimiento:anadir-al-carrito@1` | Al pulsar «Añadir», junto con `@2` | `productoId`, `nombre`, `precio` (en euros), `cantidad` |
 | `ucjc:descubrimiento:campana-cambiada@1` | Al cargar y al activar o quitar Black Friday | `activa`, `codigo`, `etiqueta`, `momento` |
 | `ucjc:descubrimiento:moneda-cambiada@1` | Al cargar y al cambiar de moneda | `moneda`, `momento` |
 | `ucjc:descubrimiento:seleccion-cambiada@1` | Al abrir o cerrar la ficha | `productoId`, `nombre`, `precio` (en euros), `momento` |
@@ -58,9 +58,8 @@ Descubrimiento B incorpora los tres contratos @2 firmados por el profesor:
 ### Compatibilidad
 
 - Se conservan los contratos @1 anteriores.
-- Para evitar productos duplicados, cada pulsación de «Añadir» emite solo una versión del evento: @1 o @2.
-- Si Compra anuncia `carrito-cambiado@2`, se utiliza `anadir-al-carrito@2`.
-- Si Compra anuncia únicamente `carrito-cambiado@1`, se utiliza `anadir-al-carrito@1`.
+- Cada pulsación de «Añadir» emite `anadir-al-carrito@1` (precio en euros) y `@2` (precio en la moneda elegida).
+- Van seguidos y con el mismo producto, así que Compra lo cuenta una sola vez.
 - Black Friday, Favoritos, filtros y traducciones siguen disponibles.
 
 ### Pruebas
