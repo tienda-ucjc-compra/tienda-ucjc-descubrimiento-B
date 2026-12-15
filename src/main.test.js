@@ -3,10 +3,14 @@ import { describe, it, expect, beforeEach, afterEach } from 'vitest';
 import './main.js';
 import { PRODUCTOS } from './productos.js';
 
-// Tests de los eventos que emite Descubrimiento (contratos de tienda-ucjc-contratos/eventos).
-// Regla 8 de ucjc-presentacion-campus@1: al menos un test que compruebe el `detail` de cada evento emitido.
+// Tests de los eventos que emite Descubrimiento.
+// Regla 8 de ucjc-presentacion-campus@1:
+// comprobar el detail de cada evento emitido.
 
-const EV_ANADIR = 'ucjc:descubrimiento:anadir-al-carrito@1';
+const EV_ANADIR_V1 = 'ucjc:descubrimiento:anadir-al-carrito@1';
+const EV_ANADIR = 'ucjc:descubrimiento:anadir-al-carrito@2';
+const EV_CARRITO_V1 = 'ucjc:compra:carrito-cambiado@1';
+const EV_CARRITO_V2 = 'ucjc:compra:carrito-cambiado@2';
 const EV_CAMPANA = 'ucjc:descubrimiento:campana-cambiada@1';
 const EV_MONEDA = 'ucjc:descubrimiento:moneda-cambiada@1';
 const ISO_8601 = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}/;
@@ -15,16 +19,20 @@ let elemento;
 let recibidos;
 const escuchas = [];
 
-// Guarda todos los eventos ucjc emitidos, en orden, con su detail
+// Guarda todos los eventos ucjc emitidos, en orden, con su detail.
 function escuchar(nombre) {
   const fn = (e) => recibidos.push({ nombre, detail: e.detail });
   window.addEventListener(nombre, fn);
   escuchas.push([nombre, fn]);
 }
-const de = (nombre) => recibidos.filter((r) => r.nombre === nombre).map((r) => r.detail);
+
+const de = (nombre) =>
+  recibidos.filter((r) => r.nombre === nombre).map((r) => r.detail);
+
 const raiz = () => elemento.shadowRoot;
 const boton = (selector) => raiz().querySelector(selector);
-const enTarjeta = (id, selector) => boton(`.tarjeta[data-producto="${id}"] ${selector}`);
+const enTarjeta = (id, selector) =>
+  boton(`.tarjeta[data-producto="${id}"] ${selector}`);
 
 function montar(query = '') {
   window.history.replaceState(null, '', `/${query}`);
@@ -34,86 +42,199 @@ function montar(query = '') {
 
 beforeEach(() => {
   recibidos = [];
-  [EV_ANADIR, EV_CAMPANA, EV_MONEDA].forEach(escuchar);
+  [EV_ANADIR_V1, EV_ANADIR, EV_CAMPANA, EV_MONEDA].forEach(escuchar);
 });
 
 afterEach(() => {
   elemento?.remove();
-  escuchas.splice(0).forEach(([n, fn]) => window.removeEventListener(n, fn));
+  escuchas.splice(0).forEach(([n, fn]) =>
+    window.removeEventListener(n, fn)
+  );
   window.history.replaceState(null, '', '/');
 });
 
 describe('contrato de carga', () => {
   it('registra <ucjc-descubrimiento> y exporta { nombre, version }', async () => {
     const modulo = await import('./main.js');
+
     expect(customElements.get('ucjc-descubrimiento')).toBeDefined();
-    expect(modulo.default).toEqual({ nombre: 'descubrimiento', version: expect.any(String) });
+    expect(modulo.default).toEqual({
+      nombre: 'descubrimiento',
+      version: expect.any(String),
+    });
   });
 });
 
-describe('ucjc:descubrimiento:anadir-al-carrito@1', () => {
-  const sinTallas = PRODUCTOS.find((p) => p.tallas.length === 0 && p.descuento > 0);
+describe('ucjc:descubrimiento:anadir-al-carrito@2', () => {
+  const sinTallas = PRODUCTOS.find(
+    (p) => p.tallas.length === 0 && p.descuento > 0
+  );
   const conTallas = PRODUCTOS.find((p) => p.tallas.length > 0);
 
-  it('envía solo productoId, nombre, precio (EUR) y cantidad', () => {
+  it('envía los cinco campos firmados, incluida la moneda EUR', () => {
     montar();
+
     enTarjeta(sinTallas.id, '[data-accion="anadir"]').click();
 
     const eventos = de(EV_ANADIR);
+
     expect(eventos).toHaveLength(1);
-    expect(Object.keys(eventos[0]).sort()).toEqual(['cantidad', 'nombre', 'precio', 'productoId']);
+    expect(Object.keys(eventos[0]).sort()).toEqual([
+      'cantidad',
+      'moneda',
+      'nombre',
+      'precio',
+      'productoId',
+    ]);
+
     expect(eventos[0]).toEqual({
       productoId: sinTallas.id,
       nombre: sinTallas.nombre,
       precio: sinTallas.precioEUR,
       cantidad: 1,
+      moneda: 'EUR',
     });
+
+    // No se emiten @1 y @2 por el mismo clic.
+    expect(de(EV_ANADIR_V1)).toHaveLength(0);
   });
 
   it('no se emite si el producto necesita talla y no se ha elegido', () => {
     montar();
+
     enTarjeta(conTallas.id, '[data-accion="anadir"]').click();
+
     expect(de(EV_ANADIR)).toHaveLength(0);
+    expect(de(EV_ANADIR_V1)).toHaveLength(0);
   });
 
   it('se emite al elegir talla y añadir', () => {
     montar();
-    enTarjeta(conTallas.id, `[data-accion="talla"][data-talla="${conTallas.tallas[0]}"]`).click();
+
+    enTarjeta(
+      conTallas.id,
+      `[data-accion="talla"][data-talla="${conTallas.tallas[0]}"]`
+    ).click();
+
     enTarjeta(conTallas.id, '[data-accion="anadir"]').click();
+
     expect(de(EV_ANADIR)).toEqual([
-      { productoId: conTallas.id, nombre: conTallas.nombre, precio: conTallas.precioEUR, cantidad: 1 },
+      {
+        productoId: conTallas.id,
+        nombre: conTallas.nombre,
+        precio: conTallas.precioEUR,
+        cantidad: 1,
+        moneda: 'EUR',
+      },
     ]);
   });
 
-  it('el precio va en euros aunque el catálogo se vea en dólares', () => {
+  it('en USD envía el precio USD sin duplicar la acción en @1', () => {
     montar();
+
     boton('[data-moneda="USD"]').click();
     enTarjeta(sinTallas.id, '[data-accion="anadir"]').click();
-    expect(de(EV_ANADIR)[0].precio).toBe(sinTallas.precioEUR);
+
+    expect(de(EV_ANADIR)[0]).toMatchObject({
+      precio: sinTallas.precioUSD,
+      moneda: 'USD',
+    });
+
+    expect(de(EV_ANADIR_V1)).toHaveLength(0);
   });
 
-  it('con Black Friday activo envía el precio ya rebajado y ningún campo extra', () => {
+  it('con Black Friday envía el precio rebajado y ningún campo extra', () => {
     montar();
+
     boton('.btn-bf').click();
     enTarjeta(sinTallas.id, '[data-accion="anadir"]').click();
+
     const [detail] = de(EV_ANADIR);
-    // Precio con la rebaja aplicada, redondeado a céntimos
-    expect(detail.precio).toBeCloseTo(sinTallas.precioEUR * (1 - sinTallas.descuento / 100), 1);
+
+    expect(detail.precio).toBeCloseTo(
+      sinTallas.precioEUR * (1 - sinTallas.descuento / 100),
+      1
+    );
     expect(detail.precio).toBeLessThan(sinTallas.precioEUR);
+    expect(detail.moneda).toBe('EUR');
     expect(detail).not.toHaveProperty('descuento');
+  });
+
+  it('con Compra antigua que anuncia carrito@1 emite solo anadir@1', () => {
+    montar();
+
+    window.dispatchEvent(new CustomEvent(EV_CARRITO_V1, {
+      detail: {
+        lineas: [],
+        totalLineas: 0,
+        momento: new Date().toISOString(),
+      },
+    }));
+
+    boton('[data-moneda="USD"]').click();
+    enTarjeta(sinTallas.id, '[data-accion="anadir"]').click();
+
+    expect(de(EV_ANADIR)).toHaveLength(0);
+    expect(de(EV_ANADIR_V1)).toEqual([
+      {
+        productoId: sinTallas.id,
+        nombre: sinTallas.nombre,
+        precio: sinTallas.precioEUR,
+        cantidad: 1,
+      },
+    ]);
+  });
+
+  it('cuando Compra anuncia carrito@2 emite solo anadir@2', () => {
+    montar();
+
+    window.dispatchEvent(new CustomEvent(EV_CARRITO_V1, {
+      detail: {
+        lineas: [],
+        totalLineas: 0,
+        momento: new Date().toISOString(),
+      },
+    }));
+
+    window.dispatchEvent(new CustomEvent(EV_CARRITO_V2, {
+      detail: {
+        lineas: [],
+        totalLineas: 0,
+        moneda: 'EUR',
+        momento: new Date().toISOString(),
+      },
+    }));
+
+    enTarjeta(sinTallas.id, '[data-accion="anadir"]').click();
+
+    expect(de(EV_ANADIR)).toHaveLength(1);
+    expect(de(EV_ANADIR_V1)).toHaveLength(0);
   });
 });
 
 describe('ucjc:descubrimiento:campana-cambiada@1', () => {
   const comprobarDetail = (detail, activa) => {
-    expect(Object.keys(detail).sort()).toEqual(['activa', 'codigo', 'etiqueta', 'momento']);
-    expect(detail).toMatchObject({ activa, codigo: 'black-friday-2026', etiqueta: 'Black Friday UCJC' });
+    expect(Object.keys(detail).sort()).toEqual([
+      'activa',
+      'codigo',
+      'etiqueta',
+      'momento',
+    ]);
+
+    expect(detail).toMatchObject({
+      activa,
+      codigo: 'black-friday-2026',
+      etiqueta: 'Black Friday UCJC',
+    });
+
     expect(detail.momento).toMatch(ISO_8601);
   };
 
-  it('se emite al cargar con el estado actual (apagada)', () => {
+  it('se emite al cargar con el estado actual apagado', () => {
     montar();
+
     const eventos = de(EV_CAMPANA);
+
     expect(eventos).toHaveLength(1);
     comprobarDetail(eventos[0], false);
   });
@@ -123,11 +244,14 @@ describe('ucjc:descubrimiento:campana-cambiada@1', () => {
     comprobarDetail(de(EV_CAMPANA)[0], true);
   });
 
-  it('se emite al encender y al apagar la campaña', () => {
+  it('se emite al encender y apagar la campaña', () => {
     montar();
+
     boton('.btn-bf').click();
     boton('.btn-bf').click();
+
     const eventos = de(EV_CAMPANA);
+
     expect(eventos).toHaveLength(3);
     comprobarDetail(eventos[1], true);
     comprobarDetail(eventos[2], false);
@@ -136,14 +260,20 @@ describe('ucjc:descubrimiento:campana-cambiada@1', () => {
 
 describe('ucjc:descubrimiento:moneda-cambiada@1', () => {
   const comprobarDetail = (detail, moneda) => {
-    expect(Object.keys(detail).sort()).toEqual(['momento', 'moneda']);
+    expect(Object.keys(detail).sort()).toEqual([
+      'momento',
+      'moneda',
+    ]);
+
     expect(detail.moneda).toBe(moneda);
     expect(detail.momento).toMatch(ISO_8601);
   };
 
-  it('se emite al cargar con la moneda actual (EUR)', () => {
+  it('se emite al cargar con la moneda actual EUR', () => {
     montar();
+
     const eventos = de(EV_MONEDA);
+
     expect(eventos).toHaveLength(1);
     comprobarDetail(eventos[0], 'EUR');
   });
@@ -153,43 +283,67 @@ describe('ucjc:descubrimiento:moneda-cambiada@1', () => {
     comprobarDetail(de(EV_MONEDA)[0], 'USD');
   });
 
-  it('se emite al cambiar de moneda, y no si se pulsa la que ya está', () => {
+  it('se emite al cambiar de moneda y no si se pulsa la actual', () => {
     montar();
+
     boton('[data-moneda="EUR"]').click();
     boton('[data-moneda="USD"]').click();
     boton('[data-moneda="EUR"]').click();
+
     const eventos = de(EV_MONEDA);
-    expect(eventos.map((d) => d.moneda)).toEqual(['EUR', 'USD', 'EUR']);
-    eventos.forEach((d, i) => comprobarDetail(d, ['EUR', 'USD', 'EUR'][i]));
+
+    expect(eventos.map((d) => d.moneda)).toEqual([
+      'EUR',
+      'USD',
+      'EUR',
+    ]);
+
+    eventos.forEach((d, i) =>
+      comprobarDetail(d, ['EUR', 'USD', 'EUR'][i])
+    );
   });
 
   it('se emite al limpiar filtros si la moneda vuelve a EUR', () => {
     montar();
+
     boton('[data-moneda="USD"]').click();
     boton('.limpiar').click();
-    expect(de(EV_MONEDA).map((d) => d.moneda)).toEqual(['EUR', 'USD', 'EUR']);
+
+    expect(de(EV_MONEDA).map((d) => d.moneda)).toEqual([
+      'EUR',
+      'USD',
+      'EUR',
+    ]);
   });
 });
 
 describe('ucjc-presentacion-campus@1 (reglas 6 y 7)', () => {
-  // Imita window.ucjcCampus del shell (comun/campus.js) y apunta lo que se emite y escucha
   function campusFalso() {
-    const llamadas = { emitir: [], escuchar: [], quitados: [] };
+    const llamadas = {
+      emitir: [],
+      escuchar: [],
+      quitados: [],
+    };
+
     window.ucjcCampus = {
       version: '1',
+
       emitir: (nombre, detail) => {
         llamadas.emitir.push(nombre);
         window.dispatchEvent(new CustomEvent(nombre, { detail }));
       },
+
       escuchar: (nombre, fn) => {
         llamadas.escuchar.push(nombre);
         window.addEventListener(nombre, fn);
+
         return () => {
           llamadas.quitados.push(nombre);
           window.removeEventListener(nombre, fn);
         };
       },
     };
+
     return llamadas;
   }
 
@@ -199,42 +353,76 @@ describe('ucjc-presentacion-campus@1 (reglas 6 y 7)', () => {
 
   it('dentro de la tienda emite y escucha con ucjcCampus', () => {
     const llamadas = campusFalso();
+
     montar();
     boton('[data-moneda="USD"]').click();
-    expect(llamadas.emitir).toEqual([EV_CAMPANA, EV_MONEDA, EV_MONEDA]);
+
+    expect(llamadas.emitir).toEqual([
+      EV_CAMPANA,
+      EV_MONEDA,
+      EV_MONEDA,
+    ]);
+
     expect(llamadas.escuchar).toEqual(expect.arrayContaining([
       'ucjc:identidad:sesion-cambiada@1',
       'ucjc:compra:carrito-cambiado@1',
+      'ucjc:compra:carrito-cambiado@2',
       'ucjc:identidad:preferencias-cambiadas@1',
       'ucjc:compra:checkout-iniciado@1',
       'ucjc:datos:lista-pedidos-cambiada@1',
+      'ucjc:datos:lista-pedidos-cambiada@2',
     ]));
-    // El detail que llega a los consumidores es el mismo
-    expect(de(EV_MONEDA).map((d) => d.moneda)).toEqual(['EUR', 'USD']);
+
+    expect(de(EV_MONEDA).map((d) => d.moneda)).toEqual([
+      'EUR',
+      'USD',
+    ]);
   });
 
   it('con una versión de ucjcCampus distinta de 1 usa window.dispatchEvent', () => {
     const llamadas = campusFalso();
     window.ucjcCampus.version = '2';
+
     montar();
+
     expect(llamadas.emitir).toEqual([]);
     expect(de(EV_CAMPANA)).toHaveLength(1);
   });
 
   it('deja de escuchar sesion-cambiada@1 al quitar la pieza', () => {
     const llamadas = campusFalso();
+
     montar();
     elemento.remove();
-    expect(llamadas.quitados).toEqual(expect.arrayContaining(llamadas.escuchar));
+
+    expect(llamadas.quitados).toEqual(
+      expect.arrayContaining(llamadas.escuchar)
+    );
   });
 
-  it('sin ucjcCampus también deja de escuchar la sesión al quitar la pieza', () => {
+  it('sin ucjcCampus también deja de escuchar la sesión', () => {
     montar();
+
     const antes = raiz().querySelector('.estado-sesion').textContent;
+
     elemento.remove();
-    window.dispatchEvent(new CustomEvent('ucjc:identidad:sesion-cambiada@1', {
-      detail: { autenticado: true, usuario: { id: 'u-1', email: 'ana@ucjc.edu', nombre: 'Ana' } },
-    }));
-    expect(raiz().querySelector('.estado-sesion').textContent).toBe(antes);
+
+    window.dispatchEvent(new CustomEvent(
+      'ucjc:identidad:sesion-cambiada@1',
+      {
+        detail: {
+          autenticado: true,
+          usuario: {
+            id: 'u-1',
+            email: 'ana@ucjc.edu',
+            nombre: 'Ana',
+          },
+        },
+      }
+    ));
+
+    expect(
+      raiz().querySelector('.estado-sesion').textContent
+    ).toBe(antes);
   });
 });
