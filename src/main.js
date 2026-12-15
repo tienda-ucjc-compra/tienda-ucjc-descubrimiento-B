@@ -3,6 +3,7 @@ import { ESTILOS } from './estilos.js';
 import { imagenProducto } from './iconos.js';
 // Nombre del evento según el contrato (PR #2 de tienda-ucjc-contratos)
 export const EVENTO_ANADIR_AL_CARRITO = 'ucjc:descubrimiento:anadir-al-carrito@1';
+export const EVENTO_ANADIR_AL_CARRITO_V2 = 'ucjc:descubrimiento:anadir-al-carrito@2';
 // Evento que escuchamos (emisor: Identidad). Contrato firmado ucjc-identidad-sesion-cambiada@1
 export const EVENTO_SESION_CAMBIADA = 'ucjc:identidad:sesion-cambiada@1';
 // Evento que emitimos al encender o apagar Black Friday (consumidores: Compra y Datos).
@@ -33,9 +34,11 @@ function escuchar(nombre, manejador) {
 // Contratos firmados el 09/12/2026 (según la presentación del profesor).
 export const EVENTO_SELECCION_CAMBIADA = 'ucjc:descubrimiento:seleccion-cambiada@1';
 export const EVENTO_CARRITO_CAMBIADO = 'ucjc:compra:carrito-cambiado@1';
+export const EVENTO_CARRITO_CAMBIADO_V2 = 'ucjc:compra:carrito-cambiado@2';
 export const EVENTO_PREFERENCIAS_CAMBIADAS = 'ucjc:identidad:preferencias-cambiadas@1';
 export const EVENTO_CHECKOUT_INICIADO = 'ucjc:compra:checkout-iniciado@1';
 export const EVENTO_LISTA_PEDIDOS_CAMBIADA = 'ucjc:datos:lista-pedidos-cambiada@1';
+export const EVENTO_LISTA_PEDIDOS_CAMBIADA_V2 = 'ucjc:datos:lista-pedidos-cambiada@2';
 
 // Etiquetas traducidas, sin cambiar los datos del catálogo ni los contratos.
 // Los nombres de producto que no tengan nombreEN en productos.js se conservan en español.
@@ -224,6 +227,9 @@ class UcjcDescubrimiento extends HTMLElement {
     super();
     this.attachShadow({ mode: 'open' });
     this.estado = this.estadoInicial();
+    // revision crece por usuario; guardar la última evita aplicar ecos atrasados.
+    this.revisionesPedidos = new Map();
+    this.clavesPedidosV2 = new Set();
   }
 
   estadoInicial() {
@@ -244,6 +250,9 @@ class UcjcDescubrimiento extends HTMLElement {
       idioma: 'es',
       densidad: 'comoda',
       cantidadCarrito: {},
+      monedaCarrito: null,
+      carritoV2Recibido: false,
+      carritoV1Recibido: false, // NUEVO: compatibilidad con Compra antigua
       checkoutEnCurso: false,
       resumenPedidos: null,
       listaProductos: PRODUCTOS.map(p => ({ ...p, tallas: [...p.tallas] })),
@@ -445,9 +454,21 @@ class UcjcDescubrimiento extends HTMLElement {
       this.dejarDeEscucharContratos.push(escuchar(nombre, fn));
     };
 
-    registrar(EVENTO_CARRITO_CAMBIADO, (evento) => {
+    // @1 sigue disponible para variantes antiguas de Compra. Cuando llega @2,
+    // sus importes y moneda prevalecen frente al eco equivalente de @1.
+    const actualizarCarrito = (evento, version) => {
       const dato = evento.detail || {};
       if (!Array.isArray(dato.lineas)) return;
+      if (version === 2) {
+        if (!['EUR', 'USD', 'GBP'].includes(dato.moneda)) return;
+        this.estado.carritoV2Recibido = true;
+        this.estado.monedaCarrito = dato.moneda;
+      } else {
+        if (this.estado.carritoV2Recibido) return;
+        this.estado.monedaCarrito = null;
+        this.estado.carritoV1Recibido = true;
+      }
+
       const cantidades = {};
       for (const linea of dato.lineas) {
         const id = String(linea?.productoId ?? '');
@@ -457,13 +478,14 @@ class UcjcDescubrimiento extends HTMLElement {
         }
       }
       this.estado.cantidadCarrito = cantidades;
-      // cualquier cambio en el carrito da por cerrada la revisión que se anunció
       this.estado.checkoutEnCurso = false;
-      console.info('[evento ucjc]', EVENTO_CARRITO_CAMBIADO, dato);
+      console.info('[evento ucjc]', version === 2 ? EVENTO_CARRITO_CAMBIADO_V2 : EVENTO_CARRITO_CAMBIADO, dato);
       this.actualizarCheckout();
       this.pintarProductos();
       this.actualizarModal();
-    });
+    };
+    registrar(EVENTO_CARRITO_CAMBIADO, (evento) => actualizarCarrito(evento, 1));
+    registrar(EVENTO_CARRITO_CAMBIADO_V2, (evento) => actualizarCarrito(evento, 2));
 
     registrar(EVENTO_PREFERENCIAS_CAMBIADAS, (evento) => {
       const dato = evento.detail || {};
@@ -493,9 +515,23 @@ class UcjcDescubrimiento extends HTMLElement {
       this.actualizarModal();
     });
 
-    registrar(EVENTO_LISTA_PEDIDOS_CAMBIADA, (evento) => {
+    // @2 exige revision estrictamente creciente por usuario, incluyendo la serie
+    // separada del logout (usuarioId: null). @1 sigue valiendo como reserva.
+    const actualizarListaPedidos = (evento, version) => {
       const dato = evento.detail || {};
-      console.info('[evento ucjc]', EVENTO_LISTA_PEDIDOS_CAMBIADA, dato);
+      const clave = dato.usuarioId == null ? '__logout__' : String(dato.usuarioId);
+      if (version === 2) {
+        if (!Number.isInteger(dato.revision) || dato.revision < 1) return;
+        if (!['carga', 'pedido', 'logout', 'login'].includes(dato.causa)) return;
+        if (dato.revision <= (this.revisionesPedidos.get(clave) || 0)) return;
+        this.revisionesPedidos.set(clave, dato.revision);
+        this.clavesPedidosV2.add(clave);
+      } else if (this.clavesPedidosV2.has(clave)) {
+        // Evita que el mismo estado en @1 sobreescriba el estado @2 reciente.
+        return;
+      }
+
+      console.info('[evento ucjc]', version === 2 ? EVENTO_LISTA_PEDIDOS_CAMBIADA_V2 : EVENTO_LISTA_PEDIDOS_CAMBIADA, dato);
       if (dato.usuarioId == null || Number(dato.totalPedidos) === 0) {
         this.estado.resumenPedidos = null;
       } else {
@@ -505,13 +541,14 @@ class UcjcDescubrimiento extends HTMLElement {
           ultimoPedidoId: dato.ultimoPedidoId == null ? null : String(dato.ultimoPedidoId)
         };
       }
-      // El contrato también se emite al cargar o refrescar «Mis pedidos», así que
-      // no sirve para saber si el checkout ha terminado.
+      // Una actualización de la lista no implica que termine el checkout.
       this.actualizarPanelPedidos();
       this.actualizarCheckout();
       this.pintarProductos();
       this.actualizarModal();
-    });
+    };
+    registrar(EVENTO_LISTA_PEDIDOS_CAMBIADA, (evento) => actualizarListaPedidos(evento, 1));
+    registrar(EVENTO_LISTA_PEDIDOS_CAMBIADA_V2, (evento) => actualizarListaPedidos(evento, 2));
   }
 
   // Al abrir se envía el precio contractual en EUR, aunque se esté mostrando USD.
@@ -1004,7 +1041,7 @@ class UcjcDescubrimiento extends HTMLElement {
             <div class="info">
               <h4>${escapar(this.nombreProducto(p))}</h4>
               ${(this.estado.cantidadCarrito[p.id] || 0) > 0
-                ? `<span class="etiqueta-carrito">${this.texto('enCarrito')} (${this.estado.cantidadCarrito[p.id]})</span>`
+                ? `<span class="etiqueta-carrito">${this.texto('enCarrito')} (${this.estado.cantidadCarrito[p.id]})${this.estado.monedaCarrito ? ` · ${this.estado.monedaCarrito}` : ''}</span>`
                 : ''}
               <span class="precio">${this.htmlPrecio(p)}</span>
               ${
@@ -1134,16 +1171,30 @@ class UcjcDescubrimiento extends HTMLElement {
     mensaje.hidden = true;
   }
 
-  // Contrato ucjc:descubrimiento:anadir-al-carrito@1 (emisor: Descubrimiento, consumidor: Compra).
-  // Solo los 4 campos firmados: no añadir ni renombrar campos sin pasar por el repo de contratos.
+  // Emite un SOLO evento por pulsación para no duplicar líneas en Compra.
+  // Si Compra anuncia carrito@2, usamos anadir@2 con la moneda visible.
+  // Si solo anuncia carrito@1 (o aún no ha anunciado nada), conservamos
+  // anadir@1 con precio en EUR para no romper variantes antiguas.
   anadirAlCarrito(producto) {
-    emitir(EVENTO_ANADIR_AL_CARRITO, {
+    const base = {
       productoId: producto.id,
       nombre: producto.nombre,
-      // Mantener precio contractual siempre en EUR, aunque el catálogo muestre USD.
       precio: this.precioProducto(producto, 'EUR'),
       cantidad: 1,
-    });
+    };
+    // NUEVO: usar @2 por defecto; @1 solo cuando Compra anuncia exclusivamente @1.
+    if (this.estado.carritoV2Recibido || !this.estado.carritoV1Recibido) {
+      const detail = {
+        ...base,
+        precio: this.precioProducto(producto, this.estado.moneda),
+        moneda: this.estado.moneda,
+      };
+      console.info('[evento ucjc]', EVENTO_ANADIR_AL_CARRITO_V2, detail);
+      emitir(EVENTO_ANADIR_AL_CARRITO_V2, detail);
+    } else {
+      console.info('[evento ucjc]', EVENTO_ANADIR_AL_CARRITO, base);
+      emitir(EVENTO_ANADIR_AL_CARRITO, base);
+    }
     const talla = this.estado.tallaElegida[producto.id];
     this.mostrarAviso(`${this.texto('avisoAnadido')} ${this.nombreProducto(producto)}${talla ? ` (${this.texto('tamanio')} ${talla})` : ''}, ${this.formatearPrecio(this.precioProducto(producto))}`, 'anadido');
   }
